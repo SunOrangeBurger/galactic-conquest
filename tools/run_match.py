@@ -22,6 +22,9 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--bots", type=int, default=8, help="how many test bots play")
     parser.add_argument("--random", type=int, default=0, help="how many of them play randomly")
+    parser.add_argument("--careless", type=int, default=0,
+                        help="how many of them ignore stability")
+    parser.add_argument("--rules", type=pathlib.Path, default=ROOT / "config" / "rules.toml")
     parser.add_argument("--outside", type=int, default=0, help="teams left for your own bots")
     parser.add_argument("--ticks", type=int, default=2880)
     parser.add_argument("--seed", help="replay the same galaxy; random if left out")
@@ -30,12 +33,14 @@ def main():
     parser.add_argument("--log", type=pathlib.Path)
     args = parser.parse_args()
 
+    scripts = ["random_bot.py"] * args.random + ["careless_bot.py"] * args.careless
     log = args.log or ROOT / "runs" / time.strftime("match-%Y%m%d-%H%M%S.jsonl")
     host = f"127.0.0.1:{args.port}"
     subprocess.run(["cargo", "build", "--release", "--quiet"], cwd=ROOT, check=True)
     engine = ROOT / "target" / "release" / "galactic"
     command = [engine, "serve", "--practice", args.bots + args.outside, "--listen", host,
-               "--ticks", args.ticks, "--log", log, "--start-when-ready", "--exit-at-end"]
+               "--rules", args.rules.resolve(),
+               "--ticks", args.ticks, "--log", log.resolve(), "--start-when-ready", "--exit-at-end"]
     if args.seed:
         command += ["--seed", args.seed]
     if not args.real_time:
@@ -46,7 +51,7 @@ def main():
     try:
         wait_for(server, host)
         for i in range(args.bots):
-            script = "random_bot.py" if i < args.random else "rule_bot.py"
+            script = scripts[i] if i < len(scripts) else "rule_bot.py"
             token = f"practice-{i + 1:02}"
             bots.append(subprocess.Popen([sys.executable, ROOT / "test-bots" / script, host, token]))
         for i in range(args.bots, args.bots + args.outside):

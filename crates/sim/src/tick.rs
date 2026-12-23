@@ -91,7 +91,7 @@ impl Game {
                         to,
                         nebula: lane.nebula,
                         departed: self.tick,
-                        ticks_left: self.lane_ticks(civ, lane.ticks),
+                        ticks_left: self.lane_ticks(civ)(lane.ticks),
                         mission: mission.map(|_| (self.mission_odds(civ), self.tick)),
                     }
                 });

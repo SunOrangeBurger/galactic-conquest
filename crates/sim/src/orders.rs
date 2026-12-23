@@ -212,8 +212,7 @@ impl Game {
     /// The next system on the fastest charted route.
     pub(crate) fn next_stop(&self, civ: usize, from: usize, to: usize) -> Option<usize> {
         let charted = &self.civs[civ].charted;
-        let routes =
-            self.map.routes_from(from, |s| charted.contains(&s), |t| self.lane_ticks(civ, t));
+        let routes = self.map.routes_from(from, |s| charted.contains(&s), self.lane_ticks(civ));
         crate::map::Map::path(&routes, from, to)?.first().copied()
     }
 }

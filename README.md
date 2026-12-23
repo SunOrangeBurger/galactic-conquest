@@ -26,7 +26,8 @@ $galactic replay record runs/match.jsonl feed.jsonl   # the dashboard's feed, as
 ```
 
 For a real match, list the teams and their tokens in a JSON file with the fields
-`admin_token`, `spectator_token` and `teams` (team id to token). Then run
+`admin_token`, `spectator_token` and `teams` (team id to token), and
+optionally `names` (team id to the name on the big screen). Then run
 `galactic serve --teams teams.json --listen 0.0.0.0:8080 --log runs/final.jsonl`.
 It waits for `POST /api/v1/admin/resume` before the first tick. Keep the log
 private during a match, because it contains the seed.

@@ -19,6 +19,9 @@ pub struct Access {
     pub spectator_token: String,
     /// Team id to token.
     pub teams: BTreeMap<String, String>,
+    /// Team id to the name on the big screen. Ids are shown where it's missing.
+    #[serde(default)]
+    pub names: BTreeMap<String, String>,
 }
 
 impl Access {
@@ -29,6 +32,7 @@ impl Access {
             admin_token: "practice-admin".into(),
             spectator_token: "practice-spectator".into(),
             teams: (1..=teams).map(team).collect(),
+            names: BTreeMap::new(),
         }
     }
 }

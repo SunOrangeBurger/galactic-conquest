@@ -73,6 +73,12 @@ These need the spectator token, which runs behind the match by
 Without `after`, you get the newest tick at once, with the last 50 events.
 [spectate-match.jsonl.gz](examples/spectate-match.jsonl.gz) is a whole match, with
 the map on line 1 and one tick per line after it, starting from tick 0.
+[spectate-drama.jsonl.gz](examples/spectate-drama.jsonl.gz) is another, played with
+unstable empires and weak fortresses, so that it has civil wars, a lost homeworld, a
+fallen civ and a retaliation broadcast.
+
+Each civ in the map has a `name`, from the optional `names` (team id to display name)
+in the teams file.
 
 Lanes that a void has removed aren't listed. Fleet ids are only unique within one
 civ. The event types are `battle`, `homeworld_captured`, `homeworld_retaken`,

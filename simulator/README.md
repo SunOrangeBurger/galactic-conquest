@@ -148,8 +148,9 @@ galactic-sim play examples/lookahead_bot.py --matches 50
 
 The starter bot's rules still move the fleets. In our test against three starter bots,
 it won 105 of 200 matches in the small galaxy. The same bot without the look-ahead
-won 70. It needs about 10 of the 4,700 milliseconds you have each tick, so there is
-plenty of room to think harder.
+won 70. In 16 event-size matches it won 4, more than anyone else, but that is too few
+to be sure. It never needed more than 40 of the 4,700 milliseconds you have each tick,
+so there is plenty of room to think harder.
 
 We first tried to look ahead at fleet moves, and that made the bot worse. One hidden
 fleet changes a whole battle, so the simulated results were mostly wrong. Income is far

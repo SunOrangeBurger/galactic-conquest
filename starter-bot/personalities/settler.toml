@@ -1,0 +1,12 @@
+# Settler: grab empty planets quickly, and only take safer fights.
+[strategy]
+aggression = 0.45
+expansion = 1.0
+risk = 0.8
+defence = 0.2
+
+[investment]
+military = 5
+economy = 50
+population = 25
+tech = 20

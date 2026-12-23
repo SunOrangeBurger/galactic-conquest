@@ -1,0 +1,12 @@
+# Raider: build a big fleet early and take planets from rivals.
+[strategy]
+aggression = 0.95
+expansion = 0.6
+risk = 0.8
+defence = 0.1
+
+[investment]
+military = 50
+economy = 30
+population = 10
+tech = 10

@@ -142,9 +142,10 @@ python examples/train_rl.py
 galactic-sim play examples/rl_bot.py --galaxy duel --opponent rule --matches 50
 ```
 
-In our test, training took about 5 minutes on 4 processor cores. The bot began by
-losing nearly every match against `rule`, and ended by winning 77 of 100. Running
-the script again continues from where it stopped.
+In our test, training took about 5 minutes on 4 processor cores. Untrained bots won
+none of 60 matches against `rule`. The trained one won 71 of 100 against `rule`, and
+42 of 100 against `starter`. Running the script again continues from where it
+stopped.
 
 To go further, copy `galactic_sim/rl.py` and change what the bot sees
 (`observe`), the plans it can choose (`orders_for`), or its reward. Train against

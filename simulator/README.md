@@ -113,25 +113,6 @@ python examples/tune_settings.py ../starter-bot
 
 It saves them in `tuned.toml`. Copy the ones you like into your settings.
 
-**Evolution.** This also looks for better settings, but with a whole population of
-personalities instead of one:
-
-```sh
-python examples/evolve.py
-galactic-sim play starter@evolved.toml --matches 50
-```
-
-1. **Test:** 12 random personalities play the same matches, on the same maps.
-2. **Select:** the best 4 survive, and the rest are deleted.
-3. **Breed:** each child takes every number from one of two survivors.
-4. **Mutate:** a few of each child's numbers move a little. Then it starts again.
-
-Tuning follows one idea step by step. Evolution tries many at once and can combine
-two good ones. Luck is its main enemy: with too few matches it breeds
-lucky bots, not good ones. If you have more time, raise `--matches` first.
-To breed your own copy of the bot, with your own rules, add its folder:
-`python examples/evolve.py ../starter-bot`.
-
 **Reinforcement learning (advanced).** The bot learns by itself which plan to
 follow: invest, build warships, explore, colonize, attack or defend. The extra
 install is large, so do it on good Wi-Fi.
@@ -150,32 +131,6 @@ stopped.
 To go further, copy `galactic_sim/rl.py` and change what the bot sees
 (`observe`), the plans it can choose (`orders_for`), or its reward. Train against
 several opponents, or it only learns to beat one.
-
-**Self-play (advanced).** The same kind of network, but it practises against older
-versions of itself. As it gets better, so do its opponents. It needs the same
-extra install.
-
-```sh
-python examples/train_selfplay.py
-galactic-sim play examples/selfplay_bot.py --galaxy duel --opponent starter --matches 50
-```
-
-After every round, the script saves a copy of the network and adds it to the
-opponents. A network that only meets itself can become an expert at beating itself
-and lose to everyone else, so half of its matches are against ordinary bots. Try
-`--bots-share 0` to see that happen. The script prints how many of 40 matches it
-wins after each round. Expect that to go up and down along the way.
-
-## 6. Find your best bot
-
-```sh
-python examples/compare_bots.py starter starter@evolved.toml examples/selfplay_bot.py
-```
-
-Every bot plays every other bot, and each map is played twice with the starting
-places swapped. The `+/-` column shows how much of a result could be luck: if two
-bots are closer than that, play more `--matches`. Add `--galaxy small` or
-`--galaxy event` too, because the best bot in a duel is often not the best in a crowd.
 
 ## Use it from Python
 

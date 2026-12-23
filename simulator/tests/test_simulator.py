@@ -2,9 +2,6 @@
 import contextlib
 import io
 import json
-import os
-import subprocess
-import sys
 import tempfile
 import threading
 import time
@@ -14,7 +11,7 @@ from pathlib import Path
 
 from galactic_sim import GALAXIES, Game, event_rules, play_match, play_matches
 from galactic_sim.__main__ import main
-from galactic_sim.bots import BotError, builtin_names, load_bot
+from galactic_sim.bots import BotError, builtin_names, load_bot, starter_parts
 from galactic_sim.game import galaxy_rules
 from galactic_sim.play import summarize
 from galactic_sim.server import PracticeServer, connect, serve_recording
@@ -107,6 +104,11 @@ class Bots(unittest.TestCase):
         self.assertFalse(mine["rejected"])
         self.assertGreater(mine["planets"], 1)
 
+    def test_starter_parts_are_a_private_copy(self):
+        (_, first, *_), (_, second, *_) = starter_parts(), starter_parts()
+        first.RULES.clear()
+        self.assertTrue(second.RULES)
+
     def test_a_crash_or_a_wrong_answer_only_costs_that_bot_its_tick(self):
         def broken(state, rules):
             raise KeyError("oops") if state["tick"] % 2 else None
@@ -195,52 +197,6 @@ class Training(unittest.TestCase):
                 seen, _, over, _, _ = env.step(env.action_space.sample())
                 rejected = [o for o in env.state["last_orders"] if o["status"] == "rejected"]
                 self.assertEqual(rejected, [])
-
-
-def run_example(folder, name, *arguments):
-    """Run an example the way a student does, and return what it prints."""
-    done = subprocess.run([sys.executable, str(EXAMPLES / name), *arguments], cwd=folder,
-                          capture_output=True, text=True, timeout=300,
-                          env={**os.environ, "PYTHONIOENCODING": "utf-8"})
-    if done.returncode:
-        raise AssertionError(done.stderr)
-    return done.stdout
-
-
-class Examples(unittest.TestCase):
-    def test_evolution_saves_settings_that_can_play_and_continues_from_them(self):
-        with tempfile.TemporaryDirectory() as folder:
-            small = ("--generations", "2", "--population", "4", "--survivors", "2",
-                     "--matches", "1", "--final", "1", "--galaxy", "duel")
-            for _ in range(2):
-                self.assertIn("generation 2", run_example(folder, "evolve.py", *small))
-            match = play_match([f"starter@{Path(folder) / 'evolved.toml'}", "idle"], "duel")
-            self.assertEqual([p["error"] for p in match["standings"]], [None, None])
-
-    def test_comparison_gives_every_match_one_winner(self):
-        with tempfile.TemporaryDirectory() as folder:
-            for galaxy, total in (("duel", 12), ("small", 4)):
-                text = run_example(folder, "compare_bots.py", "rule", "idle", "random",
-                                   "--galaxy", galaxy, "--matches", "4")
-                self.assertIn(f"{total}/{total} matches", text)
-                self.assertRegex(text, r"rule +\d+ +100%")
-
-    @unittest.skipIf(rl is None, "gymnasium isn't installed")
-    def test_a_saved_network_plays_without_mistakes(self):
-        import numpy as np
-        random = np.random.default_rng(1)
-        with tempfile.TemporaryDirectory() as folder:
-            sizes = [rl.OBSERVATION_SIZE, 64, 64, len(rl.PLANS)]
-            np.savez(Path(folder) / "selfplay.npz", **{
-                f"{name}{i}": random.normal(size=shape).astype(np.float32)
-                for i in range(3)
-                for name, shape in (("weight", (sizes[i + 1], sizes[i])), ("bias", sizes[i + 1]))})
-            bot = write_bot(folder, "selfplay_bot.py",
-                            (EXAMPLES / "selfplay_bot.py").read_text(encoding="utf-8"))
-            match = play_match([bot, "rule"], "duel")
-            mine = next(p for p in match["standings"] if p["bot"] == bot)
-            self.assertIsNone(mine["error"])
-            self.assertFalse(mine["rejected"])
 
 
 class Speed(unittest.TestCase):

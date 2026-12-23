@@ -36,6 +36,9 @@ struct Serve {
     /// Match length in ticks, instead of the one in the rules file.
     #[arg(long)]
     ticks: Option<u32>,
+    /// Milliseconds per tick, instead of the number in the rules file.
+    #[arg(long)]
+    tick_ms: Option<u64>,
     /// Close each tick as soon as every agent has sent orders. For testing.
     #[arg(long)]
     fast: bool,
@@ -49,7 +52,7 @@ struct Serve {
     #[arg(long)]
     log: PathBuf,
     /// Carry on with the match in --log after a crash, with its own rules.
-    #[arg(long, conflicts_with_all = ["rules", "seed", "ticks"])]
+    #[arg(long, conflicts_with_all = ["rules", "seed", "ticks", "tick_ms"])]
     resume: bool,
 }
 
@@ -173,6 +176,9 @@ fn read(path: &Path) -> Result<String, String> {
 async fn serve(args: Serve) -> Result<(), String> {
     let mut rules = Rules::from_toml(&read(&args.rules)?)?;
     rules.clock.ticks = args.ticks.unwrap_or(rules.clock.ticks);
+    if let Some(tick_ms) = args.tick_ms {
+        rules.clock.set_tick_ms(tick_ms)?;
+    }
     let access: Access = match (&args.teams, args.practice) {
         (Some(path), _) => {
             let wrong = |e| format!("{}: {e}", path.display());

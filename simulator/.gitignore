@@ -1,0 +1,4 @@
+/target/
+/wheels/
+/python/galactic_sim/bundled/
+/python/galactic_sim/_engine*

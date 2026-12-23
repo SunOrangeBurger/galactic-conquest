@@ -1,0 +1,59 @@
+name: Simulator
+
+# "Run workflow" on the Actions page builds the folder that students get.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["simulator/**", ".github/workflows/simulator.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, runner: windows-latest, target: x64 }
+          - { name: Mac, runner: macos-latest, target: universal2-apple-darwin }
+          - { name: Linux, runner: ubuntu-latest, target: x86_64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python simulator/build.py --bundle
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: simulator
+          target: ${{ matrix.target }}
+          manylinux: auto
+          args: --release --locked --out wheels
+      # Install it the way a student would, then use it.
+      - run: pip install --no-index --find-links simulator/wheels galactic-sim
+      - run: pip install gymnasium numpy
+      - run: python -m unittest discover simulator/tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel-${{ matrix.name }}
+          path: simulator/wheels/*.whl
+
+  kit:
+    name: Student folder
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheel-*
+          path: kit/wheels
+          merge-multiple: true
+      - run: cp -r simulator/README.md simulator/examples docs/API.md kit/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-for-students
+          path: kit

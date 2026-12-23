@@ -1,0 +1,21 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "galactic-sim"
+version = "0.1.0"
+description = "Practise, test and train Galactic Hackathon bots on your own computer"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+rl = ["gymnasium>=1.0", "numpy>=1.26", "stable-baselines3>=2.4"]
+
+[project.scripts]
+galactic-sim = "galactic_sim.__main__:main"
+
+[tool.maturin]
+module-name = "galactic_sim._engine"
+python-source = "python"
+strip = true
+include = [{ path = "python/galactic_sim/bundled/**/*", format = "wheel" }]

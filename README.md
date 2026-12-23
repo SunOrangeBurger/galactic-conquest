@@ -45,6 +45,7 @@ private during a match, because it contains the seed.
 | `crates/server` | The API, tick timing, match logs and replays |
 | `config` | Every game number |
 | `test-bots` | Simple opponents, for testing the engine |
+| `simulator` | [The training simulator](simulator/README.md) that students install |
 | `tools` | Scripts for running matches |
 | `docs` | [The API](docs/API.md), with example messages |
 

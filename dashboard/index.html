@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galactic Hackathon: live match</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main class="screen">
+  <section class="rail" aria-label="Match status and news">
+    <h1 id="title">Galactic Hackathon</h1>
+    <div class="clock" id="clock" role="timer">-:--:--</div>
+    <p class="phase"><span id="phase">Connecting</span><span id="tick"></span></p>
+    <p class="delay" id="delay"></p>
+    <div id="strikebacks" class="strikebacks" aria-label="Homeworld countdowns"></div>
+    <h2>News</h2>
+    <ol id="news" class="news"></ol>
+  </section>
+
+  <section class="map" aria-label="Galaxy map">
+    <canvas id="galaxy" role="img" aria-label="Map of the galaxy, coloured and numbered by civilization"></canvas>
+    <ul class="legend" aria-label="Map key">
+      <li><svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="3" class="ink"/></svg>Homeworld</li>
+      <li><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="3" class="line"/></svg>Captured homeworld</li>
+      <li><svg viewBox="0 0 20 20"><path d="M10 2 17 17 10 13.5 3 17Z" class="ink"/></svg>Fleet</li>
+      <li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5.5" class="line"/></svg>Rebel planet</li>
+      <li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="4" class="dim"/></svg>Free planet</li>
+      <li><svg viewBox="0 0 20 20"><path d="M2 8 8 2M2 14 14 2M4 18 18 4M10 18 18 10" class="hatch"/></svg>Nebula</li>
+      <li><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" class="dash"/></svg>Void</li>
+    </ul>
+    <div id="banner" class="banner" role="status" hidden></div>
+    <div id="result" class="result" hidden></div>
+  </section>
+
+  <section class="scores" aria-label="Scoreboard">
+    <div class="scores-head" aria-hidden="true"><span>Civilization</span><span>Galaxy</span><span>Score</span></div>
+    <ol id="scores"></ol>
+    <p class="unclaimed" id="unclaimed"></p>
+  </section>
+</main>
+<p id="notice" class="notice" role="alert" hidden></p>
+</body>
+</html>

@@ -1,0 +1,223 @@
+@font-face {
+  font-family: Archivo;
+  src: url(fonts/archivo-latin.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+}
+@font-face {
+  font-family: Archivo;
+  src: url(fonts/archivo-latin-ext.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20C0;
+}
+
+/* The chrome is only ink on ground. Hue belongs to the civs, so an alarm is an
+   inverted block, never a colour that could be mistaken for a team. */
+:root {
+  --ground: #0c0f12;
+  --raised: #171b1f;
+  --rule: #2b3136;
+  --ink: #f1ede2;
+  --ink-2: #aeb0aa;
+  /* 1rem is 10px on a 1920x1080 screen and scales with any other. */
+  font-size: min(calc(100vw / 192), calc(100vh / 108));
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 500 2.2rem/1.25 Archivo, "Arial Narrow", system-ui, sans-serif;
+  font-stretch: 88%;
+  overflow: hidden;
+}
+ol, ul { list-style: none; }
+
+.screen {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 40rem minmax(0, 1fr) 53rem;
+  gap: 2rem;
+  padding: 2.4rem 3rem;
+}
+
+/* Left: clock, countdowns, news */
+.rail { display: flex; flex-direction: column; min-height: 0; }
+h1 { font-size: 2.4rem; font-weight: 600; }
+.clock {
+  font-size: 11.6rem;
+  font-weight: 700;
+  font-stretch: 70%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  margin: 0.8rem 0 0.6rem -0.4rem;
+}
+.phase { display: flex; gap: 1.2rem; align-items: baseline; color: var(--ink-2); }
+#phase { color: var(--ink); font-weight: 700; }
+.phase.halted #phase { background: var(--ink); color: var(--ground); padding: 0 0.8rem; }
+.delay { color: var(--ink-2); font-size: 1.9rem; margin-top: 0.4rem; min-height: 2.4rem; }
+h2 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-top: 2.4rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 1.55em;
+  height: 1.4em;
+  padding: 0 0.2em;
+  border-radius: 0.22em;
+  background: var(--civ);
+  color: #0c0f12;
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.badge.dark { color: #fff; }
+
+.strikebacks { display: grid; gap: 0.6rem; margin-top: 1.6rem; }
+.strikebacks:empty { display: none; }
+.strike {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 1.2rem;
+  align-items: center;
+  background: var(--ink);
+  color: var(--ground);
+  padding: 1rem 1.4rem;
+  border-radius: 0.4rem;
+}
+.strike .badge { font-size: 3rem; grid-row: span 2; }
+.strike b { font-size: 2.4rem; line-height: 1.15; }
+.strike small { font-size: 1.8rem; line-height: 1.2; grid-column: 2; }
+.strike b, .strike small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strike time {
+  font-size: 5.2rem; font-weight: 800; font-stretch: 70%; line-height: 1;
+  font-variant-numeric: tabular-nums; grid-column: 3; grid-row: 1 / span 2;
+}
+.strikebacks.tight .strike { padding: 0.4rem 1rem; }
+.strikebacks.tight small { display: none; }
+.strikebacks.tight .badge { font-size: 2rem; grid-row: 1; }
+.strikebacks.tight time { font-size: 3rem; grid-row: 1; }
+
+.news { flex: 1; min-height: 0; overflow: hidden; position: relative; }
+.news li {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 2rem;
+  line-height: 1.35;
+}
+.news li.major { color: var(--ink); font-size: 2.3rem; font-weight: 700; }
+.news .badge { font-size: 0.82em; margin-right: 0.35em; vertical-align: -0.12em; }
+.civ {
+  display: inline-block; max-width: 100%;
+  overflow: clip; text-overflow: ellipsis; white-space: nowrap; /* clip, unlike hidden, keeps the baseline */
+}
+.news time { display: block; font-size: 1.7rem; font-weight: 500; color: var(--ink-2); }
+
+/* Centre: map */
+.map { position: relative; min-width: 0; min-height: 0; }
+#galaxy { position: absolute; inset: 0; width: 100%; height: 100%; }
+.legend {
+  position: absolute; inset: auto 0 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 2rem;
+  font-size: 1.7rem; color: var(--ink-2);
+}
+.legend li { display: flex; align-items: center; gap: 0.6rem; }
+.legend svg { width: 1.8rem; height: 1.8rem; }
+.legend .ink { fill: var(--ink); }
+.legend .dim { fill: #6d7478; }
+.legend .line { fill: none; stroke: var(--ink); stroke-width: 2.4; }
+.legend .dash { fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-dasharray: 3 3; }
+.legend .hatch { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+
+.banner {
+  position: absolute; inset: auto 0 5rem; margin: auto; width: fit-content; max-width: 100%;
+  background: var(--ink); color: var(--ground);
+  padding: 1.4rem 2.4rem; border-radius: 0.4rem;
+  font-size: 3.2rem; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance;
+}
+.banner .badge { font-size: 0.85em; margin-right: 0.3em; vertical-align: -0.1em; }
+
+.result {
+  position: absolute; inset: 0; margin: auto; width: 74rem; max-width: 100%; height: fit-content;
+  background: var(--ink); color: var(--ground);
+  padding: 3.6rem 4.4rem; border-radius: 0.6rem;
+}
+.result .winner { display: flex; align-items: center; gap: 2.4rem; }
+.result .winner .badge { font-size: 8rem; }
+.result strong { display: block; font-size: 6.4rem; font-weight: 800; font-stretch: 78%; line-height: 1.02; overflow-wrap: anywhere; }
+.result p { font-size: 2.6rem; margin-top: 2rem; }
+.result ol { margin-top: 1.6rem; border-top: 2px solid var(--ground); }
+.result li { display: flex; gap: 1.2rem; align-items: center; font-size: 2.6rem; padding: 0.9rem 0 0; }
+.result li span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* Right: scoreboard */
+.scores { display: flex; flex-direction: column; min-height: 0; }
+.scores-head, .row {
+  display: grid;
+  grid-template-columns: 3.4rem 4.8rem minmax(0, 1fr) 8.8rem 8.6rem;
+  align-items: center;
+  column-gap: 0.8rem;
+  padding: 0 1rem;
+}
+.scores-head { color: var(--ink-2); font-size: 1.9rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--rule); }
+.scores-head span:first-child { grid-column: 2 / 4; }
+.scores-head span + span { text-align: right; }
+#scores { position: relative; flex: 1; min-height: 0; }
+.row {
+  position: absolute; inset: 0 0 auto;
+  height: calc(var(--row) - 2px);
+  font-size: min(3.2rem, calc(var(--row) * 0.6));
+  border-radius: 0.4rem;
+  transform: translateY(calc(var(--place) * var(--row)));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  cursor: pointer;
+}
+.row .rank { color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
+.row .badge { font-size: 0.92em; justify-self: center; }
+.row .name { display: grid; min-width: 0; font-weight: 600; font-stretch: 78%; line-height: 1.12; }
+.row .name:has(em:not([hidden])) { font-size: 0.84em; }
+.row .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .name em {
+  font-style: normal; font-size: 0.6em; line-height: 1.05; font-weight: 600; font-stretch: 88%;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.row .share, .row .score { text-align: right; font-variant-numeric: tabular-nums; }
+.row .score { font-weight: 700; }
+.row.strikeback { background: var(--ink); color: var(--ground); }
+.row.strikeback .rank { color: inherit; }
+.row.fallen { color: var(--ink-2); }
+.row.fallen .name span { text-decoration: line-through; text-decoration-thickness: 0.08em; }
+.row.fallen .badge { background: none; color: var(--ink-2); box-shadow: inset 0 0 0 0.09em var(--civ); }
+.row.picked { box-shadow: inset 0 0 0 2px var(--ink); }
+.unclaimed { color: var(--ink-2); font-size: 1.9rem; padding: 1rem 1rem 0; border-top: 1px solid var(--rule); }
+
+.notice {
+  position: fixed; inset: 0 0 auto; margin: 0 auto; width: fit-content;
+  background: var(--ink); color: var(--ground); font-weight: 700;
+  padding: 0.8rem 2rem; border-radius: 0 0 0.4rem 0.4rem;
+}
+
+/* An organizer's phone or a portrait screen: stack and scroll. */
+@media (max-aspect-ratio: 5/4) {
+  :root { font-size: clamp(6.5px, calc(100vw / 62), 10px); }
+  body { overflow: auto; }
+  .screen { height: auto; grid-template-columns: minmax(0, 1fr); }
+  .map { height: min(100vw, 90vh); order: -1; }
+  .scores { order: 1; }
+  #scores { flex: none; height: calc(var(--rows, 20) * 4.6rem); }
+  .rail { order: 2; }
+  .news { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { .row { transition: none; } }

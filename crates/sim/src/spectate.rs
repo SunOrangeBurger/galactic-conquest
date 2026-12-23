@@ -115,6 +115,16 @@ impl Game {
         }
     }
 
+    /// The report a civ can ask for on the tick that was just worked out.
+    pub fn report(&self, civ: usize, events: &[Event]) -> Value {
+        let mine = events.iter().filter_map(|e| self.report_event(civ, e));
+        json!({
+            "tick": self.tick - 1,
+            "orders": self.civs[civ].last_orders,
+            "events": mine.collect::<Vec<_>>(),
+        })
+    }
+
     /// What a civ is told about something that happened, or None if it wasn't
     /// involved. News is in the state already.
     pub fn report_event(&self, civ: usize, event: &Event) -> Option<Value> {

@@ -23,7 +23,11 @@ galactic=target/release/galactic
 $galactic replay check runs/match.jsonl               # verify it, and show the standings
 $galactic replay state runs/match.jsonl team_01 40    # what one agent saw on tick 40
 $galactic replay record runs/match.jsonl feed.jsonl   # the dashboard's feed, as a file
+$galactic replay teams runs/match.jsonl runs/teams    # one log per team, safe to hand out
 ```
+
+A team's log has one line per tick, with the `state` its bot received, the orders it
+`sent` and the `report` on them. It shows nothing the bot wasn't told itself.
 
 For a real match, list the teams and their tokens in a JSON file with the fields
 `admin_token`, `spectator_token` and `teams` (team id to token), and

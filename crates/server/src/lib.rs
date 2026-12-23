@@ -7,7 +7,7 @@ mod log;
 
 pub use api::router;
 pub use clock::{Match, Options};
-pub use log::{replay, Log};
+pub use log::{replay, team_log, Log};
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

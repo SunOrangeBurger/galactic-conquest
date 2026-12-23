@@ -1,6 +1,6 @@
 use clap::{Args, Parser, Subcommand};
 use serde_json::json;
-use server::{replay, router, Access, Log, Match, Options};
+use server::{replay, router, team_log, Access, Log, Match, Options};
 use sim::game::Game;
 use sim::rules::Rules;
 use std::io::{BufWriter, Write};
@@ -56,6 +56,8 @@ enum Replay {
     Check { log: PathBuf },
     /// Print what one team's agent received on one tick.
     State { log: PathBuf, team: String, tick: u32 },
+    /// Write one log per team, with only what its own bot saw, sent and got back.
+    Teams { log: PathBuf, folder: PathBuf },
     /// Measure how fast the engine works out this match.
     Speed { log: PathBuf },
     /// Write the dashboard's feed: the map on line 1, then one tick per line.
@@ -70,6 +72,7 @@ fn main() {
             print_standings(&game);
         }),
         Cli::Replay(Replay::State { log, team, tick }) => print_state(&log, &team, tick),
+        Cli::Replay(Replay::Teams { log, folder }) => write_team_logs(&log, &folder),
         Cli::Replay(Replay::Speed { log }) => speed(&log),
         Cli::Replay(Replay::Record { log, out }) => record(&log, &out),
     };
@@ -101,6 +104,19 @@ fn print_state(log: &Path, team: &str, tick: u32) -> Result<(), String> {
     })?;
     let state = state.ok_or("no such team or tick in this log")?;
     println!("{}", serde_json::to_string_pretty(&state).map_err(|e| e.to_string())?);
+    Ok(())
+}
+
+fn write_team_logs(log: &Path, folder: &Path) -> Result<(), String> {
+    let game = replay(log, |_, _| ())?;
+    std::fs::create_dir_all(folder).map_err(|e| format!("{}: {e}", folder.display()))?;
+    for civ in &game.civs {
+        let path = folder.join(format!("{}.jsonl", civ.name));
+        let lines: String =
+            team_log(log, &civ.name)?.iter().map(|line| format!("{line}\n")).collect();
+        std::fs::write(&path, lines).map_err(|e| format!("{}: {e}", path.display()))?;
+        println!("{}", path.display());
+    }
     Ok(())
 }
 

@@ -5,7 +5,7 @@ use axum::http::{Request, StatusCode};
 use axum::Router;
 use http_body_util::BodyExt;
 use serde_json::{json, Value};
-use server::{replay, router, Access, Log, Match, Options};
+use server::{replay, router, team_log, Access, Log, Match, Options};
 use sim::game::Game;
 use sim::rules::Rules;
 use std::path::PathBuf;
@@ -193,6 +193,18 @@ async fn a_whole_match_runs_and_its_log_replays_exactly() {
     let mut ticks = 0;
     let game = replay(&s.log, |_, _| ticks += 1).unwrap();
     assert_eq!((ticks, game.tick), (31, 31));
+
+    // Each team can study its own side of the match, and nobody else's.
+    let lines = team_log(&s.log, "team_01").unwrap();
+    assert_eq!(lines.len(), 31, "every tick, and the final state");
+    assert_eq!(lines[4]["state"]["tick"], 5);
+    assert_eq!(lines[4]["sent"][0]["type"], "build");
+    assert_eq!(lines[4]["report"]["orders"][0]["status"], "accepted");
+    assert_eq!(lines[30]["state"]["match"]["state"], "finished");
+    assert_eq!((&lines[30]["sent"], &lines[30]["report"]), (&Value::Null, &Value::Null));
+    let text = serde_json::to_string(&lines).unwrap();
+    assert!(!text.contains("seed") && !text.contains("team_02"));
+    assert!(team_log(&s.log, "nobody").is_err());
 
     // A changed order doesn't go unnoticed.
     let log = std::fs::read_to_string(&s.log).unwrap();

@@ -309,15 +309,8 @@ impl Live {
             // Going on without a log would make the result impossible to check.
             log.tick(tick, raw, self.game.fingerprint()).expect("can't write the match log");
         }
-        let reports = (0..self.game.civs.len()).map(|civ| {
-            let mine = events.iter().filter_map(|e| self.game.report_event(civ, e));
-            json!({
-                "tick": tick,
-                "orders": self.game.civs[civ].last_orders,
-                "events": mine.collect::<Vec<_>>(),
-            })
-        });
-        self.reports.push(reports.collect());
+        let civs = 0..self.game.civs.len();
+        self.reports.push(civs.map(|civ| self.game.report(civ, &events)).collect());
         self.add_frame(&events);
         self.prepare_views();
         if self.game.ended.is_some() {

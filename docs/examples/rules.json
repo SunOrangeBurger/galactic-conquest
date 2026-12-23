@@ -44,7 +44,7 @@
   "ticks": 200
  },
  "combat": {
-  "defender_bonus_permille": 250,
+  "defender_bonus_permille": 2000,
   "fortress": 2000,
   "garrison_permille": 50,
   "regrow_permille": 200,
@@ -130,7 +130,7 @@
  "growth": {
   "colony_start_permille": 200,
   "conquest_keep_permille": 500,
-  "per_tick_permille": 50
+  "per_tick_permille": 20
  },
  "home": {
   "homeworld_yield": 14,
@@ -169,7 +169,7 @@
  "stability": {
   "breakaway_permille": 200,
   "free_planets": 8,
-  "invest_divisor": 2,
+  "invest_divisor": 30,
   "loss_max": 30,
   "loss_per_planet": 2,
   "max": 1000,

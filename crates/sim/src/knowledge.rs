@@ -74,6 +74,14 @@ impl Game {
             }
             self.civs[civ].fleet_sightings.insert(system, (self.tick, rivals));
         }
+        // Losing a planet is never a secret, even with nobody left to see it.
+        let mine = Owner::Civ(civ);
+        let lost = |(&p, s): (&usize, &Sighting)| {
+            (s.owner == mine && self.planets[p].owner != mine).then_some(p)
+        };
+        for planet in self.civs[civ].sightings.iter().filter_map(lost).collect::<Vec<_>>() {
+            self.sight_planet(civ, planet);
+        }
     }
 
     pub(crate) fn owner_name(&self, owner: Owner) -> Option<String> {

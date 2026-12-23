@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use sim::game::{Event, Game};
 use sim::rules::Rules;
 use std::collections::BTreeMap;
-use std::fs::File;
+use std::fs::{File, OpenOptions};
 use std::io::{self, BufRead, BufReader, Write};
 use std::path::Path;
 
@@ -33,9 +33,36 @@ impl Log {
         if let Some(folder) = path.parent() {
             std::fs::create_dir_all(folder)?;
         }
-        let mut log = Log(File::create_new(path)?);
+        let file = File::create_new(path)?;
+        file.try_lock()?;
+        let mut log = Log(file);
         log.line(&Header { rules: rules.clone(), seed: seed.into(), teams: teams.to_vec() })?;
         Ok(log)
+    }
+
+    /// Opens the log of a match that broke off, to go on with it. `watch` sees
+    /// the match so far, as in `replay`. Also returns the seed.
+    pub fn reopen(
+        path: &Path,
+        teams: &[String],
+        watch: impl FnMut(&Game, &[Event]),
+    ) -> Result<(Log, Game, String), String> {
+        let wrong = |e: String| format!("{}: {e}", path.display());
+        let header = read_header(path)?;
+        if header.teams != teams {
+            return Err(wrong("this match has other teams".into()));
+        }
+        let file = OpenOptions::new().append(true).open(path).map_err(|e| wrong(e.to_string()))?;
+        file.try_lock().map_err(|_| wrong("another server is still using this log".into()))?;
+
+        // A crash can cut the last line short. That tick never counted.
+        let saved = std::fs::read(path).map_err(|e| wrong(e.to_string()))?;
+        let whole = saved.iter().rposition(|&b| b == b'\n').map_or(0, |end| end + 1);
+        if whole == 0 {
+            return Err(wrong("not even the first line was saved, start a new match".into()));
+        }
+        file.set_len(whole as u64).map_err(|e| wrong(e.to_string()))?;
+        Ok((Log(file), replay(path, watch)?, header.seed))
     }
 
     /// Saves a finished tick to disk before the next one opens.
@@ -62,18 +89,24 @@ pub fn replay(path: &Path, mut watch: impl FnMut(&Game, &[Event])) -> Result<Gam
     play_again(path, |game, events, _| watch(game, events))
 }
 
+fn read_header(path: &Path) -> Result<Header, String> {
+    let file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let mut line = String::new();
+    BufReader::new(file).read_line(&mut line).map_err(|e| e.to_string())?;
+    serde_json::from_str(&line).map_err(|e| format!("{}: header: {e}", path.display()))
+}
+
 type SentOrders = BTreeMap<usize, Vec<Value>>;
 
 fn play_again(
     path: &Path,
     mut watch: impl FnMut(&Game, &[Event], &SentOrders),
 ) -> Result<Game, String> {
+    let header = read_header(path)?;
     let file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let mut lines = BufReader::new(file).lines();
+    let mut lines = BufReader::new(file).lines().skip(1);
     let mut next = || lines.next().transpose().map_err(|e| e.to_string());
 
-    let header = next()?.ok_or("the log is empty")?;
-    let header: Header = serde_json::from_str(&header).map_err(|e| format!("header: {e}"))?;
     let mut game = Game::new(header.rules, &header.teams, &header.seed)?;
     watch(&game, &[], &SentOrders::new());
     while let Some(line) = next()? {

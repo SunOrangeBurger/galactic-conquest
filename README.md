@@ -34,7 +34,13 @@ For a real match, list the teams and their tokens in a JSON file with the fields
 optionally `names` (team id to the name on the big screen). Then run
 `galactic serve --teams teams.json --listen 0.0.0.0:8080 --log runs/final.jsonl`.
 It waits for `POST /api/v1/admin/resume` before the first tick. Keep the log
-private during a match, because it contains the seed.
+private during a match, because it contains the seed. Never start an event token
+with `practice-`, which is reserved for practice matches. The server refuses it.
+
+If the server stops during a match, run the same command again with `--resume`
+added. It replays the log and waits, paused, on the tick that was open. Once the
+bots have connected again, send `POST /api/v1/admin/resume` to go on. At most the
+orders of that one tick are lost, and bots can send them again.
 
 ## What is where
 

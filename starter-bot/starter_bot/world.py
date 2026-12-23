@@ -108,6 +108,10 @@ class World:
         self.systems = {s["id"]: self._system(s) for s in state["systems"]}
         self.fleets = [self._fleet(f, self.me) for f in state["fleets"]]
         self.rival_fleets = [self._fleet(f, None) for f in state["rival_fleets"]]
+        self._rival_strength = {}   # (system, owner) -> total strength, so big wars stay fast
+        for f in self.rival_fleets:
+            key = (f.system, f.owner)
+            self._rival_strength[key] = self._rival_strength.get(key, 0) + f.strength
         self.homeworld = self.planets.get(homeworld_id)
         self.home_system = you.get("home_system") or (self.homeworld and self.homeworld.system)
         self._distances = {}
@@ -164,8 +168,7 @@ class World:
         """The power an attacker has to beat to take a planet. A rival's own military bonus is hidden."""
         if planet.owner is None:
             return 0
-        fleets = sum(f.strength for f in self.rival_fleets
-                     if f.system == planet.system and f.owner == planet.owner)
+        fleets = self._rival_strength.get((planet.system, planet.owner), 0)
         return (self.garrison_strength(planet) + fleets) * self.rules.defender_bonus
 
     @property

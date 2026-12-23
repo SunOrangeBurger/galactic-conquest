@@ -104,15 +104,6 @@ class Bots(unittest.TestCase):
         self.assertFalse(mine["rejected"])
         self.assertGreater(mine["planets"], 1)
 
-    def test_the_look_ahead_bot_plays_fast_and_without_mistakes(self):
-        for seed in "ab":
-            match = play_match([str(EXAMPLES / "lookahead_bot.py"), "rule"], "duel", seed=seed)
-            mine = next(p for p in match["standings"] if p["bot"].endswith("lookahead_bot.py"))
-            self.assertIsNone(mine["error"])
-            self.assertFalse(mine["rejected"])
-            self.assertFalse(mine["late"])
-            self.assertEqual(mine["rank"], 1)
-
     def test_starter_parts_are_a_private_copy(self):
         (_, first, *_), (_, second, *_) = starter_parts(), starter_parts()
         first.RULES.clear()

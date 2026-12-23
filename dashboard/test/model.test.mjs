@@ -130,9 +130,23 @@ for (const teams of [8, 20]) {
   });
 }
 
-test("every tick of the engine's recorded match is drawable", () => {
-  const file = new URL('../../docs/examples/spectate-match.jsonl.gz', import.meta.url);
-  const [map, ...ticks] = gunzipSync(readFileSync(file)).toString().trim().split('\n').map((l) => JSON.parse(l));
-  assert.ok(checkMatch(map, ticks).news.length > 0);
-  assert.equal(readMap(map).civs[0].name, 'Team 01');
+/** A match recorded from the engine: [map, ...ticks]. */
+const recording = (name) => gunzipSync(readFileSync(new URL(`../../docs/examples/${name}`, import.meta.url)))
+  .toString().trim().split('\n').map((l) => JSON.parse(l));
+
+for (const name of ['spectate-match.jsonl.gz', 'spectate-drama.jsonl.gz']) {
+  test(`every tick of the engine's ${name} is drawable`, () => {
+    const [map, ...ticks] = recording(name);
+    const { major } = checkMatch(map, ticks);
+    const expected = ticks.flatMap((t) => t.events).filter((e) => e.type !== 'battle').length;
+    assert.equal(major, expected);
+  });
+}
+
+test('a civ without a display name gets a readable one', () => {
+  const [map] = recording('spectate-match.jsonl.gz');
+  const named = (name) => readMap({ ...map, civs: [{ id: 'team_01', name }] }).civs[0].name;
+  assert.equal(named('Null Pointers'), 'Null Pointers');
+  assert.equal(named('team_01'), 'Team 01');
+  assert.equal(named(undefined), 'Team 01');
 });

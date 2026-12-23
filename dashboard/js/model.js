@@ -18,7 +18,7 @@ export function readMap(raw) {
     coreRadius: raw.core_radius,
     planets,
     // The number on every badge. Fixed for the match, unlike rank.
-    civs: raw.civs.map((c, i) => ({ id: c.id, name: c.name ?? nameFrom(c.id), number: i + 1 })),
+    civs: raw.civs.map((c, i) => ({ id: c.id, name: c.name && c.name !== c.id ? c.name : nameFrom(c.id), number: i + 1 })),
     tickSeconds: raw.tick_seconds,
     totalTicks: raw.total_ticks,
     delayTicks: raw.delay_ticks,

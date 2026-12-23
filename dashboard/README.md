@@ -54,8 +54,8 @@ the scoreboard to pick it out on the map, and click again to let go.
 
 The page reads the spectator feed in `docs/API.md`. `js/model.js` (`readMap` and
 `readTick`) is the only place that knows the field names, and `js/demo.js`
-produces the same format. The feed has no team names, so `team_07` is shown as
-"Team 07" unless a civ on the map has a `name`.
+produces the same format. Team names come from `names` in the
+teams file. Without one, `team_07` is shown as "Team 07".
 
 To record a real match, turn its log into a recording:
 `galactic replay record match-log.jsonl match.jsonl`. Recordings ending in `.gz`

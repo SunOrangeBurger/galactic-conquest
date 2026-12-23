@@ -67,11 +67,21 @@ def _from_file(path):
     return module.decide
 
 
+def starter_parts(folder=None):
+    """The starter bot's world, strategy, settings and orders modules, to build a bot on.
+
+    Uses the original starter bot, or your own copy if you give its folder. The
+    modules are a private copy, so changing them doesn't affect any other bot.
+    """
+    folder = Path(folder).expanduser().resolve() if folder else bundled("starter-bot")
+    package = _import(folder / "starter_bot" / "__init__.py", folder).__name__
+    return [importlib.import_module(f"{package}.{part}")
+            for part in ("world", "strategy", "settings", "orders")]
+
+
 def _from_starter(folder, settings):
     """Connects the starter bot's own decide(world, settings) to a game state."""
-    package = _import(folder / "starter_bot" / "__init__.py", folder).__name__
-    world, strategy, options = (importlib.import_module(f"{package}.{part}")
-                                for part in ("world", "strategy", "settings"))
+    world, strategy, options, _ = starter_parts(folder)
     files = [folder / "settings.toml"] if not settings else [
         folder / "personalities" / f"{settings}.toml", folder / settings, Path(settings)]
     file = next((f for f in files if f.is_file()), None)

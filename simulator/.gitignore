@@ -2,3 +2,7 @@
 /wheels/
 /python/galactic_sim/bundled/
 /python/galactic_sim/_engine*
+# What the training examples leave behind
+/examples/*.zip
+/examples/selfplay_old/
+evolve_population/

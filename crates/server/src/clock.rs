@@ -78,12 +78,16 @@ impl Match {
         };
         live.add_frame(&[]);
         live.prepare_views();
+        let mut map = to_json(serde_json::to_value(live.game.spectate_map()));
+        for (civ, info) in live.game.civs.iter().zip(map["civs"].as_array_mut().unwrap()) {
+            info["name"] = json!(access.names.get(&civ.name).unwrap_or(&civ.name));
+        }
         Arc::new(Match {
             access,
             teams: live.game.civs.iter().map(|c| c.name.clone()).collect(),
             options,
             rules: to_json(serde_json::to_value(&live.game.rules)),
-            map: to_json(serde_json::to_value(live.game.spectate_map())),
+            map,
             seed,
             live: Mutex::new(live),
             changed: watch::Sender::new(0),
@@ -155,7 +159,9 @@ impl Match {
         }
         self.notify();
         for _ in 0..clock.audience_delay_ticks {
-            tokio::time::sleep(tick_length).await;
+            if !self.options.fast {
+                tokio::time::sleep(tick_length).await;
+            }
             self.live().after_end += 1;
             self.notify();
         }

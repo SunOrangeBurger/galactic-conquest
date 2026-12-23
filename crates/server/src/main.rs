@@ -56,6 +56,8 @@ enum Replay {
     Check { log: PathBuf },
     /// Print what one team's agent received on one tick.
     State { log: PathBuf, team: String, tick: u32 },
+    /// Measure how fast the engine works out this match.
+    Speed { log: PathBuf },
     /// Write the dashboard's feed: the map on line 1, then one tick per line.
     Record { log: PathBuf, out: PathBuf },
 }
@@ -68,6 +70,7 @@ fn main() {
             print_standings(&game);
         }),
         Cli::Replay(Replay::State { log, team, tick }) => print_state(&log, &team, tick),
+        Cli::Replay(Replay::Speed { log }) => speed(&log),
         Cli::Replay(Replay::Record { log, out }) => record(&log, &out),
     };
     if let Err(message) = result {
@@ -98,6 +101,31 @@ fn print_state(log: &Path, team: &str, tick: u32) -> Result<(), String> {
     })?;
     let state = state.ok_or("no such team or tick in this log")?;
     println!("{}", serde_json::to_string_pretty(&state).map_err(|e| e.to_string())?);
+    Ok(())
+}
+
+fn speed(log: &Path) -> Result<(), String> {
+    let started = std::time::Instant::now();
+    let mut in_views = Duration::ZERO;
+    let mut slowest = Duration::ZERO;
+    let game = replay(log, |game, _| {
+        let started = std::time::Instant::now();
+        game.alive().for_each(|civ| drop(json!(game.view(civ))));
+        in_views += started.elapsed();
+        slowest = slowest.max(started.elapsed());
+    })?;
+    let ticks = game.tick - 1;
+    let ms = |time: Duration| time.as_secs_f64() * 1000.0;
+    println!("{} civs, {} planets, {ticks} ticks", game.civs.len(), game.planets.len());
+    println!(
+        "rules and log check  {:.2} ms a tick",
+        ms(started.elapsed() - in_views) / ticks as f64
+    );
+    println!(
+        "all agents' views    {:.2} ms a tick, {:.1} at most",
+        ms(in_views) / ticks as f64,
+        ms(slowest)
+    );
     Ok(())
 }
 
@@ -160,7 +188,7 @@ async fn serve(args: Serve) -> Result<(), String> {
         .map_err(|e| format!("can't listen on {}: {e}", args.listen))?;
     println!("listening on http://{}", args.listen);
 
-    let server = tokio::spawn(async move { axum::serve(listener, app).await });
+    let server = tokio::spawn(async move { axum::serve(listener, app).tcp_nodelay(true).await });
     running.clone().run().await;
     println!("match finished");
     if args.exit_at_end {

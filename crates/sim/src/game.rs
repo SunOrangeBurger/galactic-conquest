@@ -345,11 +345,14 @@ impl Game {
         s.free_planets + (invested / s.invest_divisor).isqrt()
     }
 
-    pub fn lane_ticks(&self, civ: usize, ticks: u32) -> u32 {
+    /// How long a lane takes this civ, given how long it takes without tech.
+    pub fn lane_ticks(&self, civ: usize) -> impl Fn(u32) -> u32 {
         let invest = &self.rules.invest;
         let faster = bonus(self.civs[civ].invested.tech, invest.scale, invest.tech_speed_permille);
-        let milli = reduced(ticks as i64 * 1_000_000, faster);
-        (((milli + 999_999) / 1_000_000) as u32).max(1)
+        move |ticks| {
+            let millionths = reduced(ticks as i64 * 1_000_000, faster);
+            (((millionths + 999_999) / 1_000_000) as u32).max(1)
+        }
     }
 
     /// The chance of a mission succeeding, in permille.

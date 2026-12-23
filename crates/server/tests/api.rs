@@ -23,7 +23,8 @@ struct Server {
 fn server(name: &str, fast: bool, edit: impl Fn(&mut Rules)) -> Server {
     let mut rules = Rules::from_toml(include_str!("../../../config/rules.toml")).unwrap();
     edit(&mut rules);
-    let access = Access::for_practice(TEAMS);
+    let mut access = Access::for_practice(TEAMS);
+    access.names.insert("team_02".into(), "Nova Squad".into());
     let teams: Vec<String> = access.teams.keys().cloned().collect();
     let log = std::env::temp_dir().join(format!("galactic-{name}-{}.jsonl", std::process::id()));
     let _ = std::fs::remove_file(&log);
@@ -77,6 +78,9 @@ async fn every_endpoint_needs_the_right_token() {
         assert_eq!(s.get(path).await.0, StatusCode::UNAUTHORIZED, "agents can't watch");
         assert_eq!(s.call("GET", path, "practice-spectator", "").await.0, StatusCode::OK);
     }
+    let (_, map) = s.call("GET", "/spectate/map", "practice-spectator", "").await;
+    let names: Vec<_> = map["civs"].as_array().unwrap().iter().map(|c| &c["name"]).collect();
+    assert_eq!(names[..2], ["team_01", "Nova Squad"]);
     let start = s.call("POST", "/admin/resume", "practice-01", "").await.0;
     assert_eq!(start, StatusCode::UNAUTHORIZED);
 }
@@ -182,15 +186,8 @@ async fn a_whole_match_runs_and_its_log_replays_exactly() {
     assert_eq!((&info["state"], &info["seed"]), (&json!("finished"), &json!("seed")));
     assert_eq!(info["standings"].as_array().unwrap().len(), TEAMS);
 
-    // The audience catches up with the end three ticks later.
-    let watch = |after| {
-        let path = format!("/spectate/tick?after={after}");
-        let api = &s;
-        async move { api.call("GET", &path, "practice-spectator", "").await.1 }
-    };
-    assert_eq!(watch(26).await["tick"], 27);
-    tokio::time::sleep(Duration::from_millis(250)).await;
-    let end = watch(0).await;
+    let path = "/spectate/tick?after=0";
+    let (_, end) = s.call("GET", path, "practice-spectator", "").await;
     assert_eq!((&end["tick"], &end["state"]), (&json!(30), &json!("finished")));
 
     let mut ticks = 0;
@@ -202,6 +199,24 @@ async fn a_whole_match_runs_and_its_log_replays_exactly() {
     std::fs::write(&s.log, log.replacen("\"quantity\":2", "\"quantity\":3", 1)).unwrap();
     assert!(replay(&s.log, |_, _| ()).err().unwrap().contains("tick 1 "));
     std::fs::remove_file(&s.log).unwrap();
+}
+
+#[tokio::test]
+async fn the_audience_watches_a_few_ticks_behind_until_the_end() {
+    let s = server("audience", false, |r| {
+        (r.clock.ticks, r.clock.audience_delay_ticks) = (6, 3);
+        (r.clock.tick_ms, r.clock.orders_ms) = (60, 30);
+    });
+    s.admin("resume").await;
+    let live = s.call("GET", "/spectate/tick?after=5", "practice-admin", "").await.1;
+    assert_eq!((&live["tick"], &live["state"]), (&json!(6), &json!("finished")));
+    let mut seen = vec![];
+    while seen.last() != Some(&6) {
+        let path = format!("/spectate/tick?after={}", seen.last().unwrap_or(&0));
+        let frame = s.call("GET", &path, "practice-spectator", "").await.1;
+        seen.push(frame["tick"].as_u64().unwrap());
+    }
+    assert_eq!(seen, [3, 4, 5, 6]);
 }
 
 #[tokio::test]

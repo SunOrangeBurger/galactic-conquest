@@ -78,12 +78,16 @@ impl Match {
         };
         live.add_frame(&[]);
         live.prepare_views();
+        let mut map = to_json(serde_json::to_value(live.game.spectate_map()));
+        for (civ, info) in live.game.civs.iter().zip(map["civs"].as_array_mut().unwrap()) {
+            info["name"] = json!(access.names.get(&civ.name).unwrap_or(&civ.name));
+        }
         Arc::new(Match {
             access,
             teams: live.game.civs.iter().map(|c| c.name.clone()).collect(),
             options,
             rules: to_json(serde_json::to_value(&live.game.rules)),
-            map: to_json(serde_json::to_value(live.game.spectate_map())),
+            map,
             seed,
             live: Mutex::new(live),
             changed: watch::Sender::new(0),
@@ -155,7 +159,9 @@ impl Match {
         }
         self.notify();
         for _ in 0..clock.audience_delay_ticks {
-            tokio::time::sleep(tick_length).await;
+            if !self.options.fast {
+                tokio::time::sleep(tick_length).await;
+            }
             self.live().after_end += 1;
             self.notify();
         }
@@ -303,15 +309,8 @@ impl Live {
             // Going on without a log would make the result impossible to check.
             log.tick(tick, raw, self.game.fingerprint()).expect("can't write the match log");
         }
-        let reports = (0..self.game.civs.len()).map(|civ| {
-            let mine = events.iter().filter_map(|e| self.game.report_event(civ, e));
-            json!({
-                "tick": tick,
-                "orders": self.game.civs[civ].last_orders,
-                "events": mine.collect::<Vec<_>>(),
-            })
-        });
-        self.reports.push(reports.collect());
+        let civs = 0..self.game.civs.len();
+        self.reports.push(civs.map(|civ| self.game.report(civ, &events)).collect());
         self.add_frame(&events);
         self.prepare_views();
         if self.game.ended.is_some() {

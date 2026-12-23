@@ -179,9 +179,10 @@ impl Game {
     fn system_views(&self, civ: usize) -> Vec<SystemView> {
         let me = &self.civs[civ];
         let odds = Milli(self.mission_odds(civ));
+        let lane_ticks = self.lane_ticks(civ);
         let lane_view = |(to, lane): (usize, usize)| {
             let lane = &self.map.lanes[lane];
-            let ticks = self.lane_ticks(civ, lane.ticks);
+            let ticks = lane_ticks(lane.ticks);
             let charted = me.charted.contains(&to);
             LaneView {
                 to: system_id(to),

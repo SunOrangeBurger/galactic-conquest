@@ -4,28 +4,29 @@
 pub const MILLI: i64 = 1_000;
 const CURVE_ONE: i64 = 1_000_000_000;
 
-/// `1 - e^(-invested / scale)`, in billionths.
+/// `1 - e^(-invested / scale)`, in billionths. This runs for every planet on
+/// every tick, so it works in 62-bit fractions, which need no slow divisions.
 pub fn exp_curve(invested: i64, scale: i64) -> i64 {
-    const ONE: i128 = 1_000_000_000_000_000_000;
-    let (whole, rest) = ((invested / scale) as i128, (invested % scale) as i128);
+    const BITS: u32 = 62;
+    const ONE: i64 = 1 << BITS;
+    const INVERSE_E: i64 = 1_696_544_475_317_221_318;
+    let times = |a: i64, b: i64| ((a as i128 * b as i128) >> BITS) as i64;
+
+    let whole = invested / scale;
     if whole > 40 {
         return CURVE_ONE;
     }
     // e^(-rest/scale) by Taylor series, then multiply by e^-1 once per whole.
-    let series = |num: i128, den: i128| {
-        let (mut term, mut sum) = (ONE, ONE);
-        for n in 1..30 {
-            term = -term * num / (den * n);
-            sum += term;
-        }
-        sum
-    };
-    let inverse_e = series(1, 1);
-    let mut value = series(rest, scale as i128);
-    for _ in 0..whole {
-        value = value * inverse_e / ONE;
+    let rest = (((invested % scale) as i128) << BITS) / scale as i128;
+    let (mut term, mut value) = (ONE, ONE);
+    for n in 1..20 {
+        term = -times(term, rest as i64) / n;
+        value += term;
     }
-    CURVE_ONE - (value / (ONE / CURVE_ONE as i128)) as i64
+    for _ in 0..whole {
+        value = times(value, INVERSE_E);
+    }
+    CURVE_ONE - times(value, CURVE_ONE)
 }
 
 /// `max * curve`, in billionths, for a bonus that approaches `max_permille`.

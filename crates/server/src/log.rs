@@ -2,7 +2,7 @@
 
 use contract::parse_order;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{json, Value};
 use sim::game::{Event, Game};
 use sim::rules::Rules;
 use std::collections::BTreeMap;
@@ -59,6 +59,15 @@ impl Log {
 /// Plays a log again, checking every tick, and returns the final state.
 /// `watch` sees the starting position and then the result of every tick.
 pub fn replay(path: &Path, mut watch: impl FnMut(&Game, &[Event])) -> Result<Game, String> {
+    play_again(path, |game, events, _| watch(game, events))
+}
+
+type SentOrders = BTreeMap<usize, Vec<Value>>;
+
+fn play_again(
+    path: &Path,
+    mut watch: impl FnMut(&Game, &[Event], &SentOrders),
+) -> Result<Game, String> {
     let file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut lines = BufReader::new(file).lines();
     let mut next = || lines.next().transpose().map_err(|e| e.to_string());
@@ -66,7 +75,7 @@ pub fn replay(path: &Path, mut watch: impl FnMut(&Game, &[Event])) -> Result<Gam
     let header = next()?.ok_or("the log is empty")?;
     let header: Header = serde_json::from_str(&header).map_err(|e| format!("header: {e}"))?;
     let mut game = Game::new(header.rules, &header.teams, &header.seed)?;
-    watch(&game, &[]);
+    watch(&game, &[], &SentOrders::new());
     while let Some(line) = next()? {
         let entry: Entry = serde_json::from_str(&line)
             .map_err(|e| format!("after tick {}: {e}", game.tick - 1))?;
@@ -82,7 +91,34 @@ pub fn replay(path: &Path, mut watch: impl FnMut(&Game, &[Event])) -> Result<Gam
         if game.fingerprint() != entry.fingerprint {
             return Err(format!("tick {} gives a different result", entry.tick));
         }
-        watch(&game, &events);
+        watch(&game, &events, &entry.orders);
     }
     Ok(game)
+}
+
+/// One team's side of a match, for studying it afterwards: per tick, the state
+/// its agent received, the orders it sent and the report it could ask for.
+/// Nothing here goes beyond what the agent itself was told.
+pub fn team_log(path: &Path, team: &str) -> Result<Vec<Value>, String> {
+    let mut ticks: Vec<Value> = vec![];
+    let mut found = false;
+    play_again(path, |game, events, orders| {
+        let Some(civ) = game.civs.iter().position(|c| c.name == team) else { return };
+        found = true;
+        // After its fall the agent hears nothing more.
+        let gone = ticks.last().is_some_and(|last| last["state"]["you"]["status"] == "fallen");
+        if gone {
+            return;
+        }
+        if let Some(last) = ticks.last_mut() {
+            last["sent"] = json!(orders.get(&civ));
+            last["report"] = game.report(civ, events);
+        }
+        ticks.push(json!({ "state": game.view(civ), "sent": null, "report": null }));
+    })?;
+    if found {
+        Ok(ticks)
+    } else {
+        Err(format!("there is no team {team} in this log"))
+    }
 }

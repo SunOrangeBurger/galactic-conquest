@@ -1,13 +1,14 @@
 """A simple rule-based opponent: settle home, spread out, attack the weak."""
 
+import collections
+import functools
 import heapq
 
 from client import play
 
 
-def routes(state, start):
+def routes(lanes, start):
     """Ticks to every charted system from `start`."""
-    lanes = {s["id"]: s.get("lanes", []) for s in state["systems"] if s["charted"]}
     best, queue = {}, [(0, start)]
     while queue:
         ticks, system = heapq.heappop(queue)
@@ -20,7 +21,8 @@ def routes(state, start):
     return best
 
 
-def decide(state, rules):
+def decide(state, rules, careful=True):
+    """A careless bot ignores stability, and pays for it."""
     you = state["you"]
     me, costs = you["id"], rules["costs"]
     planets = state["planets"]
@@ -31,12 +33,19 @@ def decide(state, rules):
         busy.add(fleet["id"])
         actions.append({"type": kind, "fleet": fleet["id"], **details})
 
+    lanes = {s["id"]: s.get("lanes", []) for s in state["systems"] if s["charted"]}
+    routes_from = functools.cache(lambda start: routes(lanes, start))
+
     idle = [f for f in state["fleets"] if f["system"] and not f.get("destination")]
     scouts = [f for f in idle if f["kind"] == "scout"]
     warfleets = sorted((f for f in idle if f["kind"] == "war"), key=lambda f: -f["strength"])
     unknown = [p for p in planets if not p["surveyed"]]
     free = [p for p in planets if p["surveyed"] and p["owner"] is None]
-    supported = you["planets_supported"] - you["planets_owned"]
+    supported = you["planets_supported"] - you["planets_owned"] if careful else 1000
+
+    if you["status"] == "strikeback" and not you["broadcast_used"] \
+            and you["invested"]["tech"] >= rules["invest"]["broadcast"]:
+        actions.append({"type": "broadcast"})
 
     # Keep the empire stable before anything else.
     if supported <= 1 and credits > 0:
@@ -52,7 +61,7 @@ def decide(state, rules):
         for lane in system.get("lanes", []):
             if "mission_success" in lane:
                 frontier.setdefault(system["id"], lane["to"])
-    settled = you["planets_owned"] >= 3
+    settled = not any(p["system"] == you["home_system"] for p in free) or you["planets_owned"] >= 3
     if not unknown and settled:
         for scout in scouts:
             if scout["id"] in busy:
@@ -61,18 +70,20 @@ def decide(state, rules):
                 order("launch_mission", scout, system=frontier.pop(scout["system"]))
                 credits -= costs["mission"]
             else:
-                reach = routes(state, scout["system"])
+                reach = routes_from(scout["system"])
                 near = [s for s in frontier if s in reach and s != scout["system"]]
                 if near:
                     order("move", scout, system=min(near, key=lambda s: (reach[s], s)))
 
     # War fleets claim free planets here, attack weak ones, or move on.
-    def defence(planet):
-        guards = sum(f["strength"] for f in state["rival_fleets"]
-                     if f["system"] == planet["system"] and f["owner"] == planet["owner"])
-        return 1.25 * (planet["garrison"] + planet.get("fortress", 0) + guards)
-
-    rivals = [p for p in planets if p["surveyed"] and p["owner"] not in (None, me)]
+    guards = collections.Counter()
+    for f in state["rival_fleets"]:
+        guards[f["system"], f["owner"]] += f["strength"]
+    rivals = []
+    for p in planets:
+        if p["surveyed"] and p["owner"] not in (None, me):
+            guard = guards[p["system"], p["owner"]]
+            rivals.append((1.25 * (p["garrison"] + p.get("fortress", 0) + guard), p))
     for i, fleet in enumerate(warfleets):
         here = sorted((p for p in free if p["system"] == fleet["system"]
                        and p["id"] not in claimed), key=lambda p: -p["yield"])
@@ -84,18 +95,20 @@ def decide(state, rules):
             continue
         if here and supported > 0:
             continue
-        weak = [p for p in rivals if defence(p) * 1.5 < fleet["strength"]]
+        weak = [p for defence, p in rivals if defence * 1.5 < fleet["strength"]]
         prey = [p for p in weak if p["system"] == fleet["system"]]
         if prey:
             order("attack", fleet, planet=max(prey, key=lambda p: p["yield"])["id"])
             continue
-        reach = routes(state, fleet["system"])
+        reach = routes_from(fleet["system"])
         wanted = {p["system"] for p in free if supported > 0} | {p["system"] for p in weak}
         goals = [s for s in wanted if s in reach and s in charted and s != fleet["system"]]
         if goals and (i > 0 or fleet["system"] != you["home_system"] or fleet["strength"] > 800):
             order("move", fleet, system=min(goals, key=lambda s: (reach[s], s)))
 
-    # Spend what is left, but save up for colonies while there are any to claim.
+    # Spend what is left, but save up for missions and colonies.
+    if frontier and scouts:
+        credits -= costs["mission"]
     if free and supported > 0:
         credits -= 2 * costs["colonize"]
     holds_home = any(p["id"] == you["homeworld"] and p.get("owner") == me for p in planets)

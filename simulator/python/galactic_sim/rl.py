@@ -77,7 +77,7 @@ def observe(state, rules):
     """What the agent sees: 27 numbers between -1 and 1."""
     you, planets, fleets = state["you"], state["planets"], state["fleets"]
     known = [p for p in planets if p["surveyed"]]
-    mine = [p for p in known if p["owner"] == you["id"] and "seen_tick" not in p]
+    mine = [p for p in known if p["owner"] == you["id"]]
     free = [p for p in known if p["owner"] is None]
     rival = [p for p in known if p["owner"] not in (None, you["id"])]
     war = [f for f in fleets if f["kind"] == "war"]
@@ -126,7 +126,7 @@ def orders_for(plan, state, rules):
     you, costs = state["you"], rules["costs"]
     credits = int(you["credits"])
     planets = [p for p in state["planets"] if p["surveyed"]]
-    mine = [p for p in planets if p["owner"] == you["id"] and "seen_tick" not in p]
+    mine = [p for p in planets if p["owner"] == you["id"]]
     idle = [f for f in state["fleets"] if f["system"]]
     scouts = [f for f in idle if f["kind"] == "scout"]
     war = sorted((f for f in idle if f["kind"] == "war"), key=lambda f: f["strength"])

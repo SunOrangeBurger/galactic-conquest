@@ -1,0 +1,10 @@
+{
+ "orders": [
+  {
+   "code": "insufficient_credits",
+   "index": 0,
+   "status": "rejected"
+  }
+ ],
+ "tick": 60
+}

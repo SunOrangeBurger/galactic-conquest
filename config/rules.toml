@@ -1,0 +1,144 @@
+# Every game number lives here. The engine has no other copy.
+#
+# All values are whole numbers so that replays are exact:
+#   *_permille  parts per thousand (250 = 25%)
+#   *_milli     thousandths        (17111 = 17.111)
+#
+# [D] decided by the organizers, [P] proposed, [T] tune after test matches.
+
+[clock]
+ticks = 2880              # [T] match length: 4 hours at 5 seconds a tick, longer with more teams
+tick_ms = 5000            # [D]
+orders_ms = 4700          # [T] orders are accepted this long after a tick opens
+max_orders = 200          # [P]
+audience_delay_ticks = 10 # [D] the big screen runs this far behind
+
+[galaxy]
+systems_per_civ = 10      # [T]
+# [T] planets per star, home stars included, 2 to 8 [D]: weights of a bell curve, mean 5, deviation 1.5
+planet_count_weights = [[2, 135], [3, 411], [4, 801], [5, 1000], [6, 801], [7, 411], [8, 135]]
+# [T] [yield, weight]: poor, average, rich, exceptional
+yield_weights = [[4, 40], [8, 35], [14, 20], [24, 5]]
+population_per_yield = 70 # [T]
+arms = 4                  # [T]
+bridges_min = 2           # [T] bridge lanes between neighbouring arms
+bridges_max = 3
+arm_richness_permille = 100 # [T] arms are up to this much richer or poorer
+systems_per_hazard = 20   # [T]
+nebula_extra_ticks = 2    # [T]
+nebula_loss_permille = 50 # [T] strength lost per tick in a nebula lane
+home_min_lanes = 4        # [T] homeworlds are at least this many lanes apart
+fairness_lanes = 3        # [T]
+fairness_permille = 100   # [T] yield near each home is within 10% of average
+# Drawing the map, in map units. None of these are rules a team needs to know.
+coordinate_radius = 1000
+core_radius_permille = 150
+spiral_turns = 2
+jitter_max = 25
+maximum_lane_length = 700
+hazard_radius = 50
+typical_lane_ticks = 2
+longest_lane_ticks = 6
+retry_limit = 10000
+
+[home]
+homeworld_yield = 14      # [T]
+others_total = 28         # [T] the other home planets add up to this
+other_min = 3             # [T]
+start_credits = 300       # [T]
+strikeback_ticks = 30     # [T] 2.5 minutes
+
+# [P] the types, [T] their numbers. All start with the same CivScore [D].
+[[civ_types]]
+name = "warlord"
+fleet = 2471
+income_milli = 11000
+population = 2000
+scouts = 1
+
+[[civ_types]]
+name = "industrialist"
+fleet = 632
+income_milli = 26000
+population = 3714
+scouts = 1
+
+[[civ_types]]
+name = "populist"
+fleet = 418
+income_milli = 14000
+population = 8000
+scouts = 1
+
+[[civ_types]]
+name = "explorer"
+fleet = 838
+income_milli = 17111
+population = 4061
+scouts = 3
+
+[[civ_types]]
+name = "balanced"
+fleet = 1350
+income_milli = 14000
+population = 3000
+scouts = 1
+
+[costs]                   # [T] credits
+colonize = 150
+warship = 5               # per point of strength
+scout = 40
+mission = 100
+
+[invest]                  # [T] each bonus is max * (1 - e^(-invested / scale))
+scale = 3000
+military_permille = 500
+economy_permille = 500
+population_permille = 500
+tech_failure_permille = 500
+tech_speed_permille = 400
+scout_range_1 = 2100
+scout_range_2 = 7000
+broadcast = 5000
+
+[growth]                  # [T]
+colony_start_permille = 200
+per_tick_permille = 50
+conquest_keep_permille = 500
+
+[stability]               # [T]
+max = 1000
+start = 1000
+free_planets = 8          # supported = free_planets + sqrt(invested / invest_divisor)
+invest_divisor = 2
+loss_per_planet = 2
+loss_max = 30
+recovery = 10
+war_below = 300
+war_after_ticks = 20
+breakaway_permille = 200
+reset = 500
+rebel_garrison_permille = 2000
+
+[mission]                 # [T] chance of success before tech
+base_permille = 500
+full_home_permille = 950
+
+[combat]                  # [T]
+defender_bonus_permille = 250
+garrison_permille = 50    # of population
+regrow_permille = 200
+fortress = 2000
+steps = 1024              # 256 was up to 2% off the formula in close fights
+
+[score]
+territory_permille = 900  # [T] 90% of the score
+military_permille = 40    # [P]
+economy_permille = 30     # [P]
+population_permille = 30  # [P]
+military_half = 1000      # strength that scores 500
+economy_half_milli = 14000
+population_half = 2000
+
+[sight]
+war_fleets_see = true     # [P] a war fleet sees its system, as a scout does

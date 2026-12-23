@@ -1,40 +1,52 @@
-# Galactic Conquest — Phase 0
+# Galactic Hackathon
 
-This repository implements Phase 0 of the Galactic Conquest specification
-v0.4. Work proceeds through milestones M0–M10 in order. Alliances, technology
-trees, civil war, espionage, sabotage, dark forest broadcasts, loans and fleet
-merge/split remain out of scope.
+Teams write agents that compete to conquer a simulated galaxy. This is the game
+engine. The rules are in the [game design and build
+spec](https://claude.ai/artifact/T3BiZnbLFqjp4JP8cmcVSG), and every number is in
+[`config/rules.toml`](config/rules.toml).
 
-## Workspace
+## Run a match
 
-- `crates/contract` — public agent and spectator wire types.
-- `crates/sim` — deterministic fixed-point state, map generation, hashing and
-  baseline action validation; tick resolution is still in progress.
-- `crates/server` — HTTP server and match orchestration.
-- `crates/replay` — replay verification and history export, delivered in M6.
-- `crates/bots` — baseline agents and smoke scenarios.
-- `dashboard` — offline spectator frontend, delivered in M7.
-- `tools` — calibration and build utilities.
-- `params.toml` — named tuning parameters; its byte hash is emitted by
-  `params-check` and will be recorded in match headers.
-
-## Build
-
-Rust 1.99.0 is pinned in `rust-toolchain.toml`.
+You need [Rust](https://rustup.rs) and Python 3.
 
 ```sh
-cargo build --workspace
-cargo test --workspace
-cargo run -p params-check -- params.toml
+python3 tools/run_match.py                       # 8 test bots, as fast as they can play
+python3 tools/run_match.py --bots 7 --outside 1  # leaves a team free for your own bot
+python3 tools/run_match.py --real-time           # 5-second ticks, as at the event
 ```
 
-M0 (workspace setup), M1 (API v0.4 contracts and schemas), and M2
-(deterministic map generation) are complete. The [M2 map-generation
-notes](docs/M2-mapgen-proposal.md) document the defaults, fairness checks, and
-verification command.
+Every match writes a log to `runs/`. The log holds the seed, the rules and all
+orders, so the match can be played again exactly:
 
-See [Phase 0 progress](docs/PROGRESS.md) for the milestone estimate and
-deviations from the plan.
+```sh
+galactic=target/release/galactic
+$galactic replay check runs/match.jsonl               # verify it, and show the standings
+$galactic replay state runs/match.jsonl team_01 40    # what one agent saw on tick 40
+$galactic replay record runs/match.jsonl feed.jsonl   # the dashboard's feed, as a file
+```
 
-The simulation tick loop and match orchestration are still in progress.
-Replay verification and the spectator dashboard are scheduled for M6 and M7.
+For a real match, list the teams and their tokens in a JSON file with the fields
+`admin_token`, `spectator_token` and `teams` (team id to token). Then run
+`galactic serve --teams teams.json --listen 0.0.0.0:8080 --log runs/final.jsonl`.
+It waits for `POST /api/v1/admin/resume` before the first tick. Keep the log
+private during a match, because it contains the seed.
+
+## What is where
+
+| Folder | What it does |
+| --- | --- |
+| `crates/contract` | Message formats and error codes |
+| `crates/sim` | The game: map, rules, combat, fog and scoring. No clock, network or floating point |
+| `crates/server` | The API, tick timing, match logs and replays |
+| `config` | Every game number |
+| `test-bots` | Simple opponents, for testing the engine |
+| `tools` | Scripts for running matches |
+| `docs` | [The API](docs/API.md), with example messages |
+
+## Check a change
+
+```sh
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
+```

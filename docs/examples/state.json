@@ -1,0 +1,505 @@
+{
+ "deadline_ms": 4699,
+ "api_version": "1.0",
+ "tick": 60,
+ "match": {
+  "state": "running",
+  "ticks_total": 200,
+  "systems_total": 80,
+  "planets_total": 403,
+  "civs_alive": 8
+ },
+ "you": {
+  "id": "team_08",
+  "type": "populist",
+  "status": "active",
+  "homeworld": "P33",
+  "home_system": "S47",
+  "broadcast_used": false,
+  "strikeback_ends_tick": null,
+  "credits": 47.861,
+  "income_per_tick": 33.135,
+  "civ_score": 147.324,
+  "stability": 1000,
+  "planets_owned": 6,
+  "planets_supported": 8,
+  "invested": {
+   "military": 0,
+   "economy": 120,
+   "population": 0,
+   "tech": 0
+  }
+ },
+ "planets": [
+  {
+   "id": "P21",
+   "system": "S13",
+   "surveyed": true,
+   "owner": null,
+   "yield": 8,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 37
+  },
+  {
+   "id": "P22",
+   "system": "S13",
+   "surveyed": true,
+   "owner": null,
+   "yield": 8,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 37
+  },
+  {
+   "id": "P33",
+   "system": "S47",
+   "surveyed": true,
+   "owner": "team_08",
+   "yield": 14,
+   "population": 8000,
+   "population_limit": 8000,
+   "garrison": 400,
+   "fortress": 2000
+  },
+  {
+   "id": "P43",
+   "system": "S47",
+   "surveyed": true,
+   "owner": "team_08",
+   "yield": 4,
+   "population": 70,
+   "population_limit": 280,
+   "garrison": 3
+  },
+  {
+   "id": "P65",
+   "system": "S38",
+   "surveyed": true,
+   "owner": null,
+   "yield": 8,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 41
+  },
+  {
+   "id": "P115",
+   "system": "S47",
+   "surveyed": true,
+   "owner": "team_08",
+   "yield": 5,
+   "population": 350,
+   "population_limit": 350,
+   "garrison": 17
+  },
+  {
+   "id": "P116",
+   "system": "S13",
+   "surveyed": true,
+   "owner": null,
+   "yield": 4,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 37
+  },
+  {
+   "id": "P132",
+   "system": "S60",
+   "surveyed": true,
+   "owner": null,
+   "yield": 8,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 43
+  },
+  {
+   "id": "P136",
+   "system": "S38",
+   "surveyed": true,
+   "owner": null,
+   "yield": 14,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 41
+  },
+  {
+   "id": "P152",
+   "system": "S60",
+   "surveyed": true,
+   "owner": null,
+   "yield": 4,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 43
+  },
+  {
+   "id": "P182",
+   "system": "S60",
+   "surveyed": true,
+   "owner": null,
+   "yield": 4,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 43
+  },
+  {
+   "id": "P185",
+   "system": "S53",
+   "surveyed": true,
+   "owner": null,
+   "yield": 4,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 40
+  },
+  {
+   "id": "P193",
+   "system": "S38",
+   "surveyed": true,
+   "owner": null,
+   "yield": 14,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 41
+  },
+  {
+   "id": "P201",
+   "system": "S38",
+   "surveyed": true,
+   "owner": null,
+   "yield": 24,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 41
+  },
+  {
+   "id": "P210",
+   "system": "S53",
+   "surveyed": true,
+   "owner": null,
+   "yield": 4,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 40
+  },
+  {
+   "id": "P221",
+   "system": "S47",
+   "surveyed": true,
+   "owner": null,
+   "yield": 3,
+   "population": 0,
+   "garrison": 0
+  },
+  {
+   "id": "P245",
+   "system": "S13",
+   "surveyed": true,
+   "owner": null,
+   "yield": 4,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 37
+  },
+  {
+   "id": "P255",
+   "system": "S38",
+   "surveyed": true,
+   "owner": null,
+   "yield": 14,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 41
+  },
+  {
+   "id": "P259",
+   "system": "S47",
+   "surveyed": true,
+   "owner": "team_08",
+   "yield": 5,
+   "population": 280,
+   "population_limit": 350,
+   "garrison": 14
+  },
+  {
+   "id": "P275",
+   "system": "S47",
+   "surveyed": true,
+   "owner": "team_08",
+   "yield": 6,
+   "population": 420,
+   "population_limit": 420,
+   "garrison": 21
+  },
+  {
+   "id": "P320",
+   "system": "S53",
+   "surveyed": true,
+   "owner": null,
+   "yield": 14,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 40
+  },
+  {
+   "id": "P372",
+   "system": "S47",
+   "surveyed": true,
+   "owner": "team_08",
+   "yield": 5,
+   "population": 175,
+   "population_limit": 350,
+   "garrison": 8
+  },
+  {
+   "id": "P400",
+   "system": "S60",
+   "surveyed": true,
+   "owner": null,
+   "yield": 8,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 43
+  },
+  {
+   "id": "P402",
+   "system": "S53",
+   "surveyed": true,
+   "owner": null,
+   "yield": 4,
+   "population": 0,
+   "garrison": 0,
+   "seen_tick": 40
+  }
+ ],
+ "systems": [
+  {
+   "id": "S13",
+   "view": "remembered",
+   "charted": true,
+   "seen_tick": 37,
+   "lanes": [
+    {
+     "to": "S24",
+     "ticks_estimate": [
+      1,
+      3
+     ],
+     "mission_success": 0.902
+    },
+    {
+     "to": "S29",
+     "ticks_estimate": [
+      1,
+      2
+     ],
+     "mission_success": 0.902
+    },
+    {
+     "to": "S38",
+     "ticks": 2,
+     "nebula": false
+    },
+    {
+     "to": "S63",
+     "ticks_estimate": [
+      1,
+      2
+     ],
+     "mission_success": 0.902
+    },
+    {
+     "to": "S71",
+     "ticks_estimate": [
+      3,
+      5
+     ],
+     "mission_success": 0.902
+    }
+   ]
+  },
+  {
+   "id": "S19",
+   "view": "unknown",
+   "charted": false
+  },
+  {
+   "id": "S24",
+   "view": "unknown",
+   "charted": false
+  },
+  {
+   "id": "S29",
+   "view": "unknown",
+   "charted": false
+  },
+  {
+   "id": "S38",
+   "view": "remembered",
+   "charted": true,
+   "seen_tick": 41,
+   "lanes": [
+    {
+     "to": "S13",
+     "ticks": 2,
+     "nebula": false
+    },
+    {
+     "to": "S47",
+     "ticks": 1,
+     "nebula": false
+    },
+    {
+     "to": "S53",
+     "ticks": 1,
+     "nebula": false
+    }
+   ]
+  },
+  {
+   "id": "S42",
+   "view": "unknown",
+   "charted": false
+  },
+  {
+   "id": "S47",
+   "view": "live",
+   "charted": true,
+   "lanes": [
+    {
+     "to": "S38",
+     "ticks": 1,
+     "nebula": false
+    },
+    {
+     "to": "S60",
+     "ticks": 1,
+     "nebula": false
+    },
+    {
+     "to": "S72",
+     "ticks_estimate": [
+      1,
+      2
+     ],
+     "mission_success": 0.902
+    },
+    {
+     "to": "S79",
+     "ticks_estimate": [
+      1,
+      2
+     ],
+     "mission_success": 0.902
+    }
+   ]
+  },
+  {
+   "id": "S53",
+   "view": "remembered",
+   "charted": true,
+   "seen_tick": 40,
+   "lanes": [
+    {
+     "to": "S38",
+     "ticks": 1,
+     "nebula": false
+    },
+    {
+     "to": "S42",
+     "ticks_estimate": [
+      1,
+      3
+     ],
+     "mission_success": 0.902
+    },
+    {
+     "to": "S72",
+     "ticks_estimate": [
+      1,
+      2
+     ],
+     "mission_success": 0.902
+    },
+    {
+     "to": "S77",
+     "ticks_estimate": [
+      3,
+      5
+     ],
+     "mission_success": 0.902
+    }
+   ]
+  },
+  {
+   "id": "S60",
+   "view": "remembered",
+   "charted": true,
+   "seen_tick": 43,
+   "lanes": [
+    {
+     "to": "S19",
+     "ticks_estimate": [
+      1,
+      2
+     ],
+     "mission_success": 0.902
+    },
+    {
+     "to": "S47",
+     "ticks": 1,
+     "nebula": false
+    },
+    {
+     "to": "S79",
+     "ticks_estimate": [
+      1,
+      2
+     ],
+     "mission_success": 0.902
+    }
+   ]
+  },
+  {
+   "id": "S63",
+   "view": "unknown",
+   "charted": false
+  },
+  {
+   "id": "S71",
+   "view": "unknown",
+   "charted": false
+  },
+  {
+   "id": "S72",
+   "view": "unknown",
+   "charted": false
+  },
+  {
+   "id": "S77",
+   "view": "unknown",
+   "charted": false
+  },
+  {
+   "id": "S79",
+   "view": "unknown",
+   "charted": false
+  }
+ ],
+ "fleets": [
+  {
+   "id": "F1",
+   "kind": "war",
+   "strength": 454,
+   "system": "S47"
+  }
+ ],
+ "rival_fleets": [],
+ "news": [],
+ "last_orders": [
+  {
+   "index": 0,
+   "status": "accepted"
+  }
+ ]
+}

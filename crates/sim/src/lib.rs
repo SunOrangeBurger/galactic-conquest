@@ -1,12 +1,14 @@
-//! Galactic Conquest engine core — Phase 0.
-//!
-//! Scope per design doc Section 0: tick loop support, state storage,
-//! fog-of-war masking, action validation, galaxy generation, deterministic
-//! combat. Nothing here should reach toward Section 6-10 (deferred systems).
+//! The game itself. Knows nothing about clocks, networks or floating point:
+//! the same rules, seed and orders give the same match on every machine.
 
-pub mod fixed;
-pub mod galaxy;
-pub mod hashing;
+pub mod combat;
+pub mod game;
+mod geometry;
 pub mod integer;
-pub mod state;
-pub mod validation;
+mod knowledge;
+pub mod map;
+pub mod math;
+mod orders;
+pub mod rules;
+mod spectate;
+mod tick;

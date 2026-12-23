@@ -1,14 +1,24 @@
 [package]
 name = "server"
-edition.workspace = true
 version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "galactic"
+path = "src/main.rs"
 
 [dependencies]
 contract = { path = "../contract" }
 sim = { path = "../sim" }
-tokio = { workspace = true }
-axum = { workspace = true }
-serde = { workspace = true }
-serde_json = { workspace = true }
-tracing = { workspace = true }
-tracing-subscriber = { workspace = true }
+serde.workspace = true
+serde_json.workspace = true
+blake3.workspace = true
+rand.workspace = true
+axum = "0.7"
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.6", features = ["fs"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util"] }

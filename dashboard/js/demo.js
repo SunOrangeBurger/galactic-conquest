@@ -9,7 +9,7 @@ const NAMES = [
   'Nebula Nomads', 'Tidal Lock', 'Delta V', 'Gravity Assist', 'Sudo Make Me a Star',
 ];
 const YIELDS = [[0.4, 4], [0.75, 8], [0.95, 14], [1, 24]];
-const REBEL = 'rebel';
+const REBEL = 'rebels';
 
 function random(seed) {
   let a = seed >>> 0;
@@ -115,7 +115,7 @@ function buildGalaxy(rng, teams) {
       values = Array.from({ length: n }, () => { const r = rng(); return YIELDS.find(([p]) => r <= p)[1]; });
     }
     values.forEach((y, k) => planets.push({
-      id: `P${planets.length}`, system_id: s.id, yield: y,
+      id: `P${planets.length}`, system: s.id, yield: y,
       homeworld_of: home >= 0 && k === 0 ? `C${home + 1}` : null,
     }));
   });
@@ -133,7 +133,7 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
     near[l.i].push({ to: l.j, time });
     near[l.j].push({ to: l.i, time });
   }
-  const planets = g.planets.map((p) => ({ ...p, at: index.get(p.system_id), owner: null, pop: 0, fort: 0 }));
+  const planets = g.planets.map((p) => ({ ...p, at: index.get(p.system), owner: null, pop: 0, fort: 0 }));
   const local = g.systems.map((_, i) => planets.filter((p) => p.at === i));
   const totalYield = planets.reduce((n, p) => n + p.yield, 0);
   const names = NAMES.map((n) => [rng(), n]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
@@ -143,7 +143,7 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
     Object.assign(home, { owner: id, pop: 3000, fort: 1200 });
     return {
       id, name: names[i % names.length], home, credits: 300, people: 0, tech: 0, stability: 1000, low: 0,
-      status: 'alive', deadline: null, fellAt: null, broadcast: false, score: 0, share: 0,
+      status: 'active', deadline: null, fellAt: null, broadcast: false, score: 0, share: 0,
       // Temperament: how much goes to people, and how good a fight must look.
       care: 0.02 + rng() * 0.3, nerve: 1.05 + rng() * 0.6,
     };
@@ -179,7 +179,7 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
   function step() {
     tick++;
     const events = [];
-    const say = (type, at, rest) => events.push({ type, tick, system_id: g.systems[at].id, ...rest });
+    const say = (type, at, rest) => events.push({ type, tick, system: g.systems[at].id, ...rest });
 
     for (const f of fleets) if (f.to !== null && f.arrives <= tick) { f.at = f.to; f.to = null; }
 
@@ -199,7 +199,7 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
       const mine = fleets.filter((f) => f.owner === c.id && f.kind === 'war' && f.to === null);
       let claimed = false;
       for (const f of mine) {
-        if (f.rest > tick && c.status === 'alive') continue;
+        if (f.rest > tick && c.status === 'active') continue;
         const here = local[f.at];
         const lost = c.status === 'strikeback';
         const free = here.find((p) => p.owner === null);
@@ -247,8 +247,8 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
       fleets = fleets.filter((f) => f.strength >= 0);
       const isHome = p.homeworld_of && byId.get(p.homeworld_of).status !== 'fallen';
       say('battle', p.at, {
-        planet_id: p.id, defender, winner: win,
-        sides: order.map(([civ, s]) => ({ civ, before: Math.round(s), after: civ === win ? Math.round(left) : 0 })),
+        planet: p.id, winner: win, captured: win !== defender,
+        sides: order.map(([civ, s]) => ({ owner: civ, before: Math.round(s), after: civ === win ? Math.round(left) : 0 })),
       });
       if (win === defender) {
         const kept = w > 0 ? left / w : 0;
@@ -259,9 +259,9 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
       if (!isHome) continue;
       const victim = byId.get(p.homeworld_of);
       if (win === victim.id) {
-        Object.assign(victim, { status: 'alive', deadline: null });
+        Object.assign(victim, { status: 'active', deadline: null });
         say('homeworld_retaken', p.at, { civ: victim.id });
-      } else if (victim.status === 'alive') {
+      } else if (victim.status === 'active') {
         Object.assign(victim, { status: 'strikeback', deadline: tick + 30 });
         say('homeworld_captured', p.at, { civ: victim.id, by: win });
       }
@@ -271,7 +271,7 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
       if (c.status !== 'strikeback') continue;
       if (!c.broadcast && c.tech >= 5000 && tick > c.deadline - 24) {
         c.broadcast = true;
-        say('broadcast', c.home.at, { civ: c.id });
+        say('retaliation_broadcast', c.home.at, { civ: c.id, planet: c.home.id });
       }
       if (tick >= c.deadline) {
         Object.assign(c, { status: 'fallen', fellAt: tick, deadline: null });
@@ -312,7 +312,7 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
           .slice(0, Math.max(1, Math.floor(own.length * 0.2)));
         for (const p of lost) p.owner = REBEL;
         Object.assign(c, { stability: 500, low: 0 });
-        if (lost.length) say('civil_war', lost[0].at, { civ: c.id, planets_lost: lost.length });
+        if (lost.length) say('civil_war', c.home.at, { civ: c.id, planets: lost.map((p) => p.id) });
       }
     }
 
@@ -339,7 +339,7 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
     if (full || alive.length <= 1 || tick >= totalTicks) {
       state = 'finished';
       winner = ranked[0].id;
-      reason = full ? 'domination' : alive.length <= 1 ? 'last_standing' : 'time';
+      reason = full ? 'full_control' : alive.length <= 1 ? 'last_standing' : 'clock';
     }
   }
   settle();
@@ -347,7 +347,7 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
   return {
     map: {
       systems: g.systems, core_radius: g.core, hazards: g.hazards,
-      lanes: g.lanes.map(({ a, b, blocked, nebula }) => ({ a, b, blocked, nebula })),
+      lanes: g.lanes.filter((l) => !l.blocked).map(({ a, b, nebula }) => ({ a, b, nebula })),
       planets: g.planets,
       civs: civs.map(({ id, name }) => ({ id, name })),
       tick_seconds: 5, total_ticks: totalTicks, delay_ticks: delayTicks,
@@ -356,17 +356,17 @@ export function createDemo({ seed = 7, teams = 12, totalTicks = 2880, delayTicks
     get finished() { return state === 'finished'; },
     snapshot(events = [], as = state) {
       return {
-        tick, state: as, winner, reason, events,
+        tick, state: as, result: winner && { winner, reason }, events,
         civs: civs.map((c) => ({
-          id: c.id, rank: c.rank, score: Math.round(c.score * 10) / 10, share: c.share, planets: c.count,
-          stability: Math.round(c.stability), status: c.status, strikeback_deadline: c.deadline,
-          homeworld_holder: c.home.owner === c.id ? null : c.home.owner, fell_at: c.fellAt,
+          id: c.id, rank: c.rank, civ_score: Math.round(c.score * 1000) / 1000, galaxy_share: c.share * 100,
+          stability: Math.round(c.stability), status: c.status, strikeback_ends_tick: c.deadline,
+          homeworld_owner: c.home.owner,
         })),
         planets: planets.map((p) => ({ id: p.id, owner: p.owner })),
         fleets: fleets.map((f) => ({
           id: f.id, owner: f.owner, kind: f.kind, strength: Math.round(f.strength),
-          ...(f.to === null ? { system_id: g.systems[f.at].id }
-            : { from: g.systems[f.from].id, to: g.systems[f.to].id, departed: f.departed, arrives: f.arrives }),
+          ...(f.to === null ? { system: g.systems[f.at].id }
+            : { system: null, from: g.systems[f.from].id, to: g.systems[f.to].id, departed_tick: f.departed, arrives_tick: f.arrives }),
         })),
       };
     },

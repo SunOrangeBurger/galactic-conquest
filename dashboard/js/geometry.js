@@ -37,6 +37,27 @@ export function territoryCells(systems, reach) {
   });
 }
 
+/**
+ * Move everything outwards from the black hole until systems are spread evenly.
+ * The engine packs them towards the centre, too tightly to read on a screen.
+ * Directions, order and lanes stay the same; only distances stretch.
+ */
+export function spreadOut(map) {
+  const radii = map.systems.map((s) => Math.hypot(s.x, s.y)).sort((a, b) => a - b);
+  const core = map.coreRadius, edge = radii[radii.length - 1];
+  const middle = (radii[Math.floor(radii.length / 2)] - core) / (edge - core);
+  if (!(middle > 0 && middle < 1)) return map;
+  const even = (Math.sqrt((core ** 2 + edge ** 2) / 2) - core) / (edge - core);
+  const power = Math.max(0.45, Math.min(1, Math.log(even) / Math.log(middle)));
+  const move = (p) => {
+    const r = Math.hypot(p.x, p.y);
+    if (r <= core || r >= edge) return p;
+    const k = (core + (edge - core) * ((r - core) / (edge - core)) ** power) / r;
+    return { ...p, x: p.x * k, y: p.y * k };
+  };
+  return { ...map, systems: map.systems.map(move), hazards: map.hazards.map(move) };
+}
+
 /** Typical gap between a system and its nearest neighbour. */
 export function typicalSpacing(systems) {
   if (systems.length < 2) return 100;

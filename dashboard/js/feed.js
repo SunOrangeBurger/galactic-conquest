@@ -53,7 +53,10 @@ export async function replayFeed({ url, speed, start }, on) {
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    lines = (await response.text()).split('\n').filter((l) => l.trim());
+    const body = url.endsWith('.gz')
+      ? new Response(response.body.pipeThrough(new DecompressionStream('gzip')))
+      : response;
+    lines = (await body.text()).split('\n').filter((l) => l.trim());
   } catch {
     on.trouble(`Could not open the recording ${url}`);
     return;

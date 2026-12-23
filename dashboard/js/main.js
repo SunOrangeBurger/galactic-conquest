@@ -1,5 +1,6 @@
 import { demoFeed, liveFeed, replayFeed } from './feed.js';
 import { Galaxy } from './galaxy.js';
+import { spreadOut } from './geometry.js';
 import {
   addNews, describeResult, formatAgo, formatClock, formatCountdown, formatShare, headlines, readMap, readTick, unheld,
 } from './model.js';
@@ -51,7 +52,7 @@ function into() {
 
 const on = {
   map(raw) {
-    map = readMap(raw);
+    map = spreadOut(readMap(raw));
     tick = null; news = []; banners = []; picked = null;
     const places = new Map(map.systems.map((s) => [s.id, s]));
     const homes = new Map(map.planets.filter((p) => p.homeOf).map((p) => [p.homeOf, places.get(p.system)]));
@@ -61,17 +62,18 @@ const on = {
     buildRows();
     $('banner').hidden = true;
     $('result').hidden = true;
-    const late = map.delayTicks * map.tickSeconds;
+    // The feed can't tell which token we hold, so organizers say so with ?live.
+    const late = query.has('live') ? 0 : map.delayTicks * map.tickSeconds;
     $('delay').textContent = query.has('demo') ? 'Demo with made-up data' : query.has('replay') ? 'Recorded match' : late ? `Shown ${late} seconds behind the live match` : 'Live view for organizers';
   },
   tick(raw) {
-    const first = !tick;
+    const last = tick;
     tick = readTick(raw);
-    received = performance.now();
+    if (last?.tick !== tick.tick) received = performance.now();
     galaxy.setTick(tick, (map.tickSeconds * 1000) / speed);
-    const added = addNews(news, tick.tick, tick.events);
+    const added = addNews(news, tick.tick, tick.events, last?.owners);
     news = added.news;
-    if (!first) banners.push(...added.major);
+    if (last) banners.push(...added.major);
     render();
   },
   trouble(message) {
@@ -124,7 +126,7 @@ function render() {
     r.rank.textContent = c.rank;
     r.row.classList.toggle('strikeback', c.status === 'strikeback');
     r.row.classList.toggle('fallen', c.status === 'fallen');
-    const shaky = c.status === 'alive' && c.stability < UNSTABLE && tick.state !== 'finished';
+    const shaky = c.status === 'active' && c.stability < UNSTABLE && tick.state !== 'finished';
     if (c.status === 'strikeback') {
       const time = el('time');
       time.dataset.deadline = c.deadline;

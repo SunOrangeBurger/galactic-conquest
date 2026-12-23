@@ -47,15 +47,15 @@ export class Galaxy {
 
   /** `tickMs` is how long this tick will stay on screen. */
   setTick(tick, tickMs) {
+    // The same tick again only means the match was paused or resumed.
+    if (this.tick?.tick !== tick.tick) this.since = performance.now();
     this.tick = tick;
     this.tickMs = tickMs;
-    this.since = performance.now();
     for (const e of tick.events) {
-      const s = this.at.get(e.system_id);
+      const s = this.at.get(e.system);
       // Skip backlog sent on page load, which has already happened.
       if (!s || (e.tick ?? tick.tick) < tick.tick - 1) continue;
       const big = e.type !== 'battle';
-      if (e.type === 'planet_captured') continue;
       this.flashes.push({ x: s.x, y: s.y, start: this.since, big });
     }
     if (this.flashes.length > 60) this.flashes.splice(0, this.flashes.length - 60);
@@ -150,7 +150,6 @@ export class Galaxy {
     // Lanes
     ctx.lineWidth = Math.max(1, unit * 0.018);
     for (const l of map.lanes) {
-      if (l.blocked) continue;
       const a = this.px(this.at.get(l.a)), b = this.px(this.at.get(l.b));
       ctx.strokeStyle = LANE;
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();

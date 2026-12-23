@@ -1,0 +1,9 @@
+{
+ "api_version": "1.0",
+ "seed_hash": "39f62eca82a8a67eb684d670b22f1f0737b6a8accfbde741519b364cfdc0e3f8",
+ "state": "running",
+ "teams": 8,
+ "tick": 60,
+ "ticks_left": 141,
+ "ticks_total": 200
+}

@@ -76,6 +76,7 @@ def decide(state, rules, careful=True):
                     order("move", scout, system=min(near, key=lambda s: (reach[s], s)))
 
     # War fleets claim free planets here, attack weak ones, or move on.
+    home_advantage = 1 + rules["combat"]["defender_bonus_permille"] / 1000
     guards = collections.Counter()
     for f in state["rival_fleets"]:
         guards[f["system"], f["owner"]] += f["strength"]
@@ -83,7 +84,7 @@ def decide(state, rules, careful=True):
     for p in planets:
         if p["surveyed"] and p["owner"] not in (None, me):
             guard = guards[p["system"], p["owner"]]
-            rivals.append((1.25 * (p["garrison"] + p.get("fortress", 0) + guard), p))
+            rivals.append((home_advantage * (p["garrison"] + p.get("fortress", 0) + guard), p))
     for i, fleet in enumerate(warfleets):
         here = sorted((p for p in free if p["system"] == fleet["system"]
                        and p["id"] not in claimed), key=lambda p: -p["yield"])

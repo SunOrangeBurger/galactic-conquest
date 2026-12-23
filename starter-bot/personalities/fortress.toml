@@ -1,0 +1,12 @@
+# Fortress: grow slowly, stay safe, and be very hard to knock out.
+[strategy]
+aggression = 0.2
+expansion = 0.4
+risk = 0.2
+defence = 0.8
+
+[investment]
+military = 35
+economy = 35
+population = 20
+tech = 10

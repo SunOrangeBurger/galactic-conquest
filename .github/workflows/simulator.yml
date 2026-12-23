@@ -12,15 +12,16 @@ permissions:
 jobs:
   build:
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ fromJSON('{"Windows":"windows-latest","Mac":"macos-15-intel","Linux":"ubuntu-latest"}')[matrix.name] }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { name: Windows, runner: windows-latest, target: x64 }
-          # This installer is for both ARM and Intel Macs.
-          - { name: Mac, runner: macos-15-intel, target: universal2-apple-darwin }
-          - { name: Linux, runner: ubuntu-latest, target: x86_64 }
+        # Pull requests skip the Mac for now, because GitHub often has no Mac free.
+        # "Run workflow" still builds it for students. Its installer is for both ARM and
+        # Intel Macs. To check it on pull requests again, delete the "exclude" part.
+        name: [Windows, Mac, Linux]
+        exclude:
+          - name: ${{ github.event_name == 'pull_request' && 'Mac' || 'none' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,7 +31,7 @@ jobs:
       - uses: PyO3/maturin-action@v1
         with:
           working-directory: simulator
-          target: ${{ matrix.target }}
+          target: ${{ fromJSON('{"Windows":"x64","Mac":"universal2-apple-darwin","Linux":"x86_64"}')[matrix.name] }}
           manylinux: auto
           args: --release --locked --out wheels
       # Install it the way a student would, then use it.

@@ -154,8 +154,8 @@ class RealServerMessages(unittest.TestCase):
 
 
 class SettingsFile(unittest.TestCase):
-    def test_every_included_file_is_valid(self):
-        for path in [FOLDER / "settings.toml", *(FOLDER / "personalities").glob("*.toml")]:
+    def test_every_personality_is_valid(self):
+        for path in (FOLDER / "personalities").glob("*.toml"):
             with self.subTest(path.name):
                 self.assertAlmostEqual(sum(load_settings(path).investment.values()), 1)
 
@@ -163,6 +163,8 @@ class SettingsFile(unittest.TestCase):
         for data, words in [({"strategy": {"agression": 1}}, "agression"),
                             ({"strategy": {"risk": 7}}, "between 0 and 1"),
                             ({"strategy": {"risk": "high"}}, "must be a number"),
+                            ({"strategy": {"risk": "choose"}, "investment": {"tech": "choose"}},
+                             "still has to choose: risk, tech"),
                             ({"investment": {"tech": 0}}, "above 0")]:
             with self.subTest(words), self.assertRaisesRegex(SettingsError, words):
                 parse_settings(data)

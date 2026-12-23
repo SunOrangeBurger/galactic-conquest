@@ -7,7 +7,7 @@ import time
 from pathlib import Path
 
 from .client import Client, ServerError
-from .settings import SettingsError, load_settings
+from .settings import SettingsError, check_own, load_settings
 from .strategy import decide
 from .world import Rules, World
 
@@ -96,11 +96,15 @@ def main(arguments=None):
                         help="your team's secret token")
     parser.add_argument("--try", dest="state_file", metavar="FILE",
                         help="show the orders for a saved state, without a server")
+    parser.add_argument("--practice", action="store_true",
+                        help="allow a ready-made personality, in practice matches only")
     options = parser.parse_args(arguments)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(message)s", datefmt="%H:%M:%S")
 
     try:
         settings = load_settings(options.settings)
+        if not options.practice:
+            check_own(settings)
     except SettingsError as error:
         print(f"Problem in your settings: {error}")
         return 1
@@ -109,6 +113,10 @@ def main(arguments=None):
         return 0
     if not options.token:
         print("I need your team's token:  python run.py --token YOUR_TOKEN")
+        return 1
+    if options.practice and not options.token.startswith("practice-"):
+        print("--practice only works in practice matches, where tokens start with practice-. "
+              "Leave it out to play with your team's own settings.")
         return 1
     try:
         play(Client(options.server, options.token), settings)

@@ -1,18 +1,42 @@
 # Starter bot
 
-A bot that plays a full match of Galactic Hackathon by itself. You can enter it
-as it is, change its personality, or use it as the base for something smarter.
+A bot that plays a full match of Galactic Hackathon by itself. Your team gives it
+a personality, and can then use it as the base for something smarter.
 
 You need **Python 3.11 or newer**. There is nothing else to install.
 
-## 1. Run it
+On macOS and Linux, you may need to type `python3` instead of `python`.
 
-Open a terminal in this folder. First, see what the bot would do in a saved
-moment of a match. This works without a server:
+## 1. Give it a personality
+
+**The bot won't run until your team has done this.** Open `settings.toml` and
+replace every `"choose"` with a number.
+
+The first four settings go from 0 to 1:
+
+| Setting | Near 0 | Near 1 |
+| --- | --- | --- |
+| `aggression` | Only attacks when far stronger | Attacks when slightly stronger, and builds more warships |
+| `expansion` | Fills up its planets before claiming more | Claims planets as fast as it can pay |
+| `risk` | Settles its home system before leaving it | Tries missions at 50% odds |
+| `defence` | Sends almost every fleet out | Keeps most warships at home, builds more of them, and helps planets further away |
+
+`[investment]` decides how investment credits are shared between military,
+economy, population and tech. Only the proportions matter. The bot also buys
+extra population investment when its empire is getting too big to stay stable,
+whatever you choose here.
+
+The `personalities` folder has five examples to learn from. An exact copy of one
+is refused, so change at least one number.
+
+Then see what your bot would do in a saved moment of a match. This works without
+a server:
 
 ```sh
 python run.py --try examples/state.json
 ```
+
+## 2. Run it
 
 To watch it play a whole practice match on your own computer, run this in the main
 folder of the repository. It needs [Rust](https://rustup.rs), and leaves one place
@@ -34,32 +58,16 @@ At the event, use the address and token the organizers give you:
 python run.py --server http://ADDRESS:PORT --token YOUR_TOKEN
 ```
 
-On macOS and Linux, you may need to type `python3` instead of `python`.
-
 The bot prints a progress line about once a minute. If your connection drops, it
 keeps trying to get back in. If you have to stop and restart it, it carries on
 from wherever the match is. Keep your token secret: anyone who has it can play
 as you.
 
-## 2. Give it a personality
-
-Open `settings.toml`, change some numbers, save, and run it again.
-
-| Setting | Near 0 | Near 1 |
-| --- | --- | --- |
-| `aggression` | Only attacks when far stronger | Attacks when slightly stronger, and builds more warships |
-| `expansion` | Fills up its planets before claiming more | Claims planets as fast as it can pay |
-| `risk` | Settles its home system before leaving it | Tries missions at 50% odds |
-| `defence` | Sends almost every fleet out | Keeps most warships at home, builds more of them, and helps planets further away |
-
-`[investment]` decides how investment credits are shared between military,
-economy, population and tech. The bot also buys extra population investment when
-its empire is getting too big to stay stable, whatever you choose here.
-
-The `personalities` folder has four examples. Try one like this:
+To see how a ready-made personality plays, add `--practice`. It only works in
+practice matches:
 
 ```sh
-python run.py --settings personalities/raider.toml --token YOUR_TOKEN
+python run.py --practice --settings personalities/raider.toml --token practice-08
 ```
 
 **Change one thing at a time**, and play several matches before you decide it

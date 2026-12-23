@@ -2,9 +2,12 @@
 import math
 import tomllib
 from dataclasses import dataclass
+from pathlib import Path
 
 DIALS = ("aggression", "expansion", "risk", "defence")
 TRACKS = ("military", "economy", "population", "tech")
+UNSET = "choose"            # what settings.toml says until the team picks a number
+READY_MADE = Path(__file__).resolve().parent.parent / "personalities"
 
 
 class SettingsError(Exception):
@@ -13,7 +16,7 @@ class SettingsError(Exception):
 
 @dataclass(frozen=True)
 class Settings:
-    aggression: float = 0.5
+    aggression: float = 0.6
     expansion: float = 0.7
     risk: float = 0.5
     defence: float = 0.3
@@ -48,6 +51,11 @@ def parse_settings(data):
     _check_names("strategy", strategy, DIALS)
     _check_names("investment", mix, TRACKS)
 
+    unset = [name for name, value in [*strategy.items(), *mix.items()] if value == UNSET]
+    if unset:
+        raise SettingsError(f"your team still has to choose: {', '.join(unset)}. "
+                            f"Replace each \"{UNSET}\" with a number.")
+
     dials = {name: _number("strategy", name, value) for name, value in strategy.items()}
     for name, value in dials.items():
         if not 0 <= value <= 1:
@@ -73,3 +81,11 @@ def load_settings(path):
     except (tomllib.TOMLDecodeError, UnicodeDecodeError) as error:
         raise SettingsError(f"{path} isn't valid: {error}") from None
     return parse_settings(data)
+
+
+def check_own(settings):
+    """Refuse a personality that is an exact copy of one that comes with the bot."""
+    for path in sorted(READY_MADE.glob("*.toml")):
+        if settings == load_settings(path):
+            raise SettingsError(f"this is the ready-made {path.stem} personality. Change at least "
+                                "one number to make it your own.")

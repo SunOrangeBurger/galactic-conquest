@@ -1,9 +1,9 @@
 # Scholar: put credits into economy and tech first, and use the lead later.
 [strategy]
-aggression = 0.4
-expansion = 0.7
-risk = 0.3
-defence = 0.4
+aggression = 0.55
+expansion = 0.8
+risk = 0.5
+defence = 0.3
 
 [investment]
 military = 10

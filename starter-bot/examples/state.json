@@ -12,11 +12,12 @@
     "invested": { "military": 0, "economy": 0, "population": 0, "tech": 0 }
   },
   "planets": [
-    { "id": "P4", "system": "S2", "owner": "team_07", "yield": 14, "population": 3714,
-      "garrison": 185, "fortress": 2000, "is_homeworld": true },
-    { "id": "P5", "system": "S2", "owner": "team_07", "yield": 8, "population": 364, "garrison": 18 },
+    { "id": "P4", "system": "S2", "surveyed": true, "owner": "team_07", "yield": 14, "population": 3714,
+      "population_limit": 3714, "garrison": 185, "fortress": 2000 },
+    { "id": "P5", "system": "S2", "surveyed": true, "owner": "team_07", "yield": 8, "population": 364,
+      "population_limit": 560, "garrison": 18 },
     { "id": "P6", "system": "S2", "surveyed": false },
-    { "id": "P7", "system": "S2", "owner": null, "yield": 12, "population": 0, "garrison": 0 }
+    { "id": "P7", "system": "S2", "surveyed": true, "owner": null, "yield": 12, "population": 0, "garrison": 0 }
   ],
   "systems": [
     { "id": "S2", "view": "live", "charted": true,

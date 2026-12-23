@@ -33,8 +33,8 @@ class Orders:
         self.busy.add(fleet.id)
 
     def idle(self, fleets):
-        """The fleets from this list that can still be given an order."""
-        return [f for f in fleets if f.system and f.id not in self.busy]
+        """The fleets from this list that have nothing to do. Fleets on a journey don't count."""
+        return [f for f in fleets if f.system and not f.going_to and f.id not in self.busy]
 
     # --- Fleet orders. Each fleet can have one per tick. ---
 

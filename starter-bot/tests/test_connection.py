@@ -17,7 +17,7 @@ class PretendServer(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.headers["Authorization"] != "Bearer secret":
-            return self.reply(401, {"error": {"code": "unauthorized"}})
+            return self.reply(401, {"error": "unauthorized"})
         if self.path.startswith("/api/v1/rules"):
             return self.reply(200, {})
         if self.path.startswith("/api/v1/match"):
@@ -29,7 +29,7 @@ class PretendServer(BaseHTTPRequestHandler):
             self.send_response(204)
             return self.end_headers()
         if step >= 400:
-            return self.reply(step, {"error": {"code": "server_trouble"}})
+            return self.reply(step, {"error": "rate_limited"})
         state = copy.deepcopy(EXAMPLE)
         state["tick"] = step
         if not self.server.script:
@@ -40,7 +40,7 @@ class PretendServer(BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         self.server.received.append(body)
         if body["tick"] == 15:
-            return self.reply(409, {"error": {"code": "late_submission"}})
+            return self.reply(409, {"error": "late_submission"})
         self.reply(200, {"accepted": len(body["actions"])})
 
     def reply(self, status, data):

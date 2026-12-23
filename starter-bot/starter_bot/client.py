@@ -77,8 +77,6 @@ class Client:
 def _error_code(content):
     """Find the error code in a refused request."""
     try:
-        data = json.loads(content)
-        error = data.get("error", data)
-        return error if isinstance(error, str) else error.get("code", "unknown_error")
-    except (ValueError, AttributeError):
+        return json.loads(content)["error"]
+    except (ValueError, KeyError, TypeError):
         return "unknown_error"

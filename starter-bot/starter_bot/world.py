@@ -13,25 +13,27 @@ class Rules:
     def __init__(self, data=None):
         data = data or {}
         costs, combat = data.get("costs", {}), data.get("combat", {})
-        invest, tech = data.get("investment", {}), data.get("tech", {})
+        invest, stability = data.get("invest", {}), data.get("stability", {})
+        # In the server's names, "permille" means parts per thousand, so 250 is 25%.
         self.colonize_cost = costs.get("colonize", 150)
         self.warship_cost = costs.get("warship", 5)
         self.scout_cost = costs.get("scout", 40)
         self.mission_cost = costs.get("mission", 100)
-        self.defender_bonus = combat.get("defender_bonus", 1.25)
-        self.fortress = combat.get("fortress", 2000)
-        self.garrison_share = combat.get("garrison_share", 0.05)
-        self.curve = invest.get("curve", 3000)
-        self.broadcast_unlock = tech.get("broadcast_unlock", 5000)
-        self.free_planets = data.get("stability", {}).get("free_planets", 8)
+        self.defender_bonus = 1 + combat.get("defender_bonus_permille", 250) / 1000
+        self.curve = invest.get("scale", 3000)
+        self.military_bonus = invest.get("military_permille", 500) / 1000
+        self.broadcast_unlock = invest.get("broadcast", 5000)
+        self.free_planets = stability.get("free_planets", 8)
+        self.stability_divisor = stability.get("invest_divisor", 2)
+        self.population_per_yield = data.get("galaxy", {}).get("population_per_yield", 70)
 
     def population_investment_for(self, planets):
         """Total population investment needed to keep this many planets stable."""
-        return 2 * max(0, planets - self.free_planets) ** 2
+        return self.stability_divisor * max(0, planets - self.free_planets) ** 2
 
-    def bonus(self, invested, maximum=0.5):
-        """What an investment track multiplies by. It starts at 1 and flattens out."""
-        return 1 + maximum * (1 - math.exp(-invested / self.curve))
+    def military_multiplier(self, invested):
+        """What military investment multiplies strength by. It starts at 1 and flattens out."""
+        return 1 + self.military_bonus * (1 - math.exp(-invested / self.curve))
 
 
 @dataclass
@@ -70,12 +72,12 @@ class System:
 
 @dataclass
 class Fleet:
-    id: str
+    id: str | None          # None for rival fleets
     owner: str
     kind: str               # "war" or "scout"
     strength: float
-    system: str | None      # None while it is travelling
-    going_to: str | None
+    system: str | None      # None while it is between systems
+    going_to: str | None    # where its journey ends, or None if it isn't on one
     arrives_tick: int | None
 
 
@@ -153,7 +155,7 @@ class World:
 
     def my_power(self, strength):
         """Fighting strength after our military investment bonus."""
-        return strength * self.rules.bonus(self.invested["military"])
+        return strength * self.rules.military_multiplier(self.invested["military"])
 
     def garrison_strength(self, planet):
         return planet.garrison + planet.fortress
@@ -223,9 +225,10 @@ class World:
         return Planet(
             id=p["id"], system=p["system"], surveyed=p.get("surveyed", True),
             owner=owner, yield_=value, population=population,
-            population_limit=p.get("population_limit") or max(70 * value, population),
+            population_limit=(p.get("population_limit")
+                              or max(self.rules.population_per_yield * value, population)),
             garrison=p.get("garrison") or 0, fortress=p.get("fortress") or 0,
-            is_homeworld=p.get("is_homeworld", p["id"] == homeworld_id),
+            is_homeworld=p["id"] == homeworld_id or "fortress" in p,
             seen_tick=seen_tick)
 
     def _system(self, s):
@@ -240,5 +243,6 @@ class World:
 
     def _fleet(self, f, owner):
         moving = f.get("in_transit") or {}
-        return Fleet(f["id"], f.get("owner", owner), f["kind"], f.get("strength") or 0,
-                     f.get("system"), moving.get("to"), moving.get("arrives_tick"))
+        return Fleet(f.get("id"), f.get("owner", owner), f["kind"], f.get("strength") or 0,
+                     f.get("system"), f.get("destination") or moving.get("to"),
+                     moving.get("arrives_tick"))

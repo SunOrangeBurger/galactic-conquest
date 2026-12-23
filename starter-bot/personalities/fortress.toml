@@ -1,9 +1,9 @@
-# Fortress: grow slowly, stay safe, and be very hard to knock out.
+# Fortress: keep a strong home fleet and only then expand.
 [strategy]
-aggression = 0.2
-expansion = 0.4
-risk = 0.2
-defence = 0.8
+aggression = 0.45
+expansion = 0.7
+risk = 0.4
+defence = 0.7
 
 [investment]
 military = 35

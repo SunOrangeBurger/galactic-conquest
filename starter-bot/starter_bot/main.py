@@ -29,20 +29,24 @@ def play(client, settings):
                 return
             continue
 
-        world = World(state, rules)
-        report_rejected(world, sent if tick == world.tick - 1 else [])
-        if tick is None or world.tick % SUMMARY_EVERY == 0:
-            log.info(summary(world))
-        tick = world.tick
-        if world.status == "fallen":
-            log.info("Our civilization has fallen. That's the end of this match for us.")
-            return
-        if state["match"]["state"] == "finished":
-            log.info("The match is over. Final score: %.0f", world.score)
-            return
-
+        previous, tick = tick, state["tick"]
         started = time.monotonic()
-        sent = decide(world, settings)
+        try:
+            world = World(state, rules)
+            report_rejected(world, sent if previous == tick - 1 else [])
+            if previous is None or tick % SUMMARY_EVERY == 0:
+                log.info(summary(world))
+            if world.status == "fallen":
+                log.info("Our civilization has fallen. That's the end of this match for us.")
+                return
+            if state["match"]["state"] == "finished":
+                log.info("The match is over. %s", summary(world))
+                return
+            sent = decide(world, settings)
+        except Exception:
+            log.exception("Tick %d: something went wrong, so we sit this tick out.", tick)
+            sent = []
+            continue
         thinking = time.monotonic() - started
         if thinking > 2:
             log.warning("Tick %d: deciding took %.1f seconds. Orders are due 4.7 seconds "

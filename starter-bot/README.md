@@ -14,7 +14,21 @@ moment of a match. This works without a server:
 python run.py --try examples/state.json
 ```
 
-Then join a real match with the address and token the organizers give you:
+To watch it play a whole practice match on your own computer, run this in the main
+folder of the repository. It needs [Rust](https://rustup.rs), and leaves one place
+for your bot:
+
+```sh
+python tools/run_match.py --bots 7 --outside 1 --ticks 300
+```
+
+It prints an address and a token. Use them in a second terminal, in this folder:
+
+```sh
+python run.py --server http://127.0.0.1:8080 --token practice-08
+```
+
+At the event, use the address and token the organizers give you:
 
 ```sh
 python run.py --server http://ADDRESS:PORT --token YOUR_TOKEN
@@ -36,7 +50,7 @@ Open `settings.toml`, change some numbers, save, and run it again.
 | `aggression` | Only attacks when far stronger | Attacks when slightly stronger, and builds more warships |
 | `expansion` | Fills up its planets before claiming more | Claims planets as fast as it can pay |
 | `risk` | Settles its home system before leaving it | Tries missions at 50% odds |
-| `defence` | Sends almost every fleet out | Keeps most warships at home, and helps planets further away |
+| `defence` | Sends almost every fleet out | Keeps most warships at home, builds more of them, and helps planets further away |
 
 `[investment]` decides how investment credits are shared between military,
 economy, population and tech. The bot also buys extra population investment when
@@ -125,10 +139,11 @@ affect your other orders.
 | Code | What went wrong |
 | --- | --- |
 | `insufficient_credits` | You couldn't afford it by the time the server reached it in your list |
-| `fleet_unavailable` | The fleet is travelling, was destroyed, or isn't yours |
+| `fleet_unavailable` | The fleet is travelling, was destroyed, isn't yours, or is the wrong kind |
 | `conflicting_orders` | Two orders clash, for example two for the same fleet |
 | `not_owner` | You don't own that planet |
 | `not_visible` | You can't see that target, or it doesn't exist |
+| `invalid_target` | The wrong kind of target, such as a planet in another system or one that is already owned |
 | `not_surveyed` | Scout the planet before colonizing it |
 | `home_not_surveyed` | Scout every planet around your home star before launching missions |
 | `not_charted` | You can't move there yet. Launch a mission first |
@@ -146,4 +161,6 @@ If the server refuses the whole message, the code is one of these:
 | --- | --- |
 | `late_submission`, `wrong_tick` | Your orders arrived too late, so your code may be too slow |
 | `malformed_json`, `schema_violation` | The message isn't in the right format |
+| `unauthorized` | Your token is wrong |
+| `rate_limited` | You sent more than 10 requests in a second |
 | `civ_fallen` | Your civilization is out of the match |

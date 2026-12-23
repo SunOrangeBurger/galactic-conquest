@@ -273,9 +273,12 @@ def spend_the_rest(world, settings, orders):
     if not world.my_planets():
         return
     budget = orders.spendable
-    warship_share = min(0.75, 0.05 + 0.5 * settings.aggression + 0.2 * settings.defence)
+    warship_share = min(0.75, 0.05 + 0.5 * settings.aggression + 0.4 * settings.defence)
+    ours = sum(f.strength for f in world.my_warfleets())
     if not world.has_met_rivals:
         warship_share *= 0.3    # nobody to fight yet, so growing matters more
+    elif ours < max((f.strength for f in world.rival_fleets), default=0):
+        warship_share = max(warship_share, 0.6)     # we have seen a fleet bigger than all of ours
     track = next_investment(world, settings, budget)
     if track is None:
         warship_share = 1.0

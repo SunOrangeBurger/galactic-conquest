@@ -7,9 +7,10 @@ from unittest import mock
 
 from starter_bot import strategy
 from starter_bot.settings import Settings, SettingsError, load_settings, parse_settings
-from starter_bot.world import World
+from starter_bot.world import Rules, World
 
 FOLDER = Path(__file__).resolve().parent.parent
+SERVER_EXAMPLES = FOLDER.parent / "docs" / "examples"
 EXAMPLE = json.loads((FOLDER / "examples" / "state.json").read_text(encoding="utf-8"))
 
 
@@ -78,6 +79,19 @@ class Fighting(unittest.TestCase):
         state = next_to_rival(strength=632, garrison=600)
         self.assertFalse(of_type(decide(state, aggression=1.0), "attack"))
 
+    def test_counts_rival_fleets_beside_a_planet(self):
+        state = next_to_rival(strength=632, garrison=100)
+        self.assertTrue(of_type(decide(state), "attack"))
+        # The server doesn't give rival fleets an id.
+        state["rival_fleets"] = [{"owner": "team_01", "kind": "war", "strength": 900, "system": "S9"}]
+        with self.assertNoLogs("bot"):
+            self.assertFalse(of_type(decide(state), "attack"))
+
+    def test_fleets_on_a_journey_are_left_alone(self):
+        state = next_to_rival(strength=632, garrison=100)
+        state["fleets"][0]["destination"] = "S2"
+        self.assertNotIn("F3", [a.get("fleet") for a in decide(state)])
+
     def test_lost_planet_is_not_treated_as_ours(self):
         state = example()
         state["planets"][1]["seen_tick"] = 12
@@ -125,6 +139,18 @@ class HardTimes(unittest.TestCase):
         with mock.patch.object(strategy, "RULES", [broken, *strategy.RULES]):
             with self.assertLogs("bot", "ERROR"):
                 self.assertTrue(decide(example()))
+
+
+class RealServerMessages(unittest.TestCase):
+    """Uses the engine's own example files, so a format change shows up here."""
+
+    @unittest.skipUnless(SERVER_EXAMPLES.exists(), "only runs inside the full repository")
+    def test_understands_the_server(self):
+        state, rules = (json.loads((SERVER_EXAMPLES / name).read_text(encoding="utf-8"))
+                        for name in ("state.json", "rules.json"))
+        with self.assertNoLogs("bot"):
+            strategy.decide(World(state, Rules(rules)), Settings())
+        self.assertEqual(vars(Rules(rules)), vars(Rules()))
 
 
 class SettingsFile(unittest.TestCase):

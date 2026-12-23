@@ -27,8 +27,7 @@ def bundle():
     for part in PARTS:
         source, target = HERE.parent / part, BUNDLED / part
         if not source.exists():
-            print(f"warning: leaving out {part}, which isn't in the repository")
-            continue
+            sys.exit(f"error: {part} is missing from the repository")
         target.parent.mkdir(parents=True, exist_ok=True)
         if source.is_dir():
             shutil.copytree(source, target, ignore=shutil.ignore_patterns("__pycache__"))

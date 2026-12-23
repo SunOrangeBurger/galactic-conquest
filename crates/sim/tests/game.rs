@@ -24,6 +24,10 @@ fn rules() -> Rules {
 /// Every civ starts with war fleet 0 and scout 1.
 fn game_with(types: [usize; 2], edit: impl Fn(&mut Rules)) -> Game {
     let mut rules = rules();
+    // The sums in these tests use round numbers, so that tuning can't break them.
+    rules.growth.per_tick_permille = 50;
+    rules.combat.defender_bonus_permille = 250;
+    rules.stability.invest_divisor = 2;
     edit(&mut rules);
     let yields = [vec![14, 8, 20], vec![10], vec![10], vec![10], vec![10], vec![14, 28]];
     let mut map = Map {
@@ -534,7 +538,9 @@ fn an_overgrown_empire_splits_and_an_invested_one_does_not() {
 #[test]
 fn support_grows_as_in_the_spec_table() {
     let mut game = game();
-    for (invested, planets) in [(0, 8), (578, 25), (3528, 50), (16_928, 100), (117_128, 250)] {
+    game.rules = rules();
+    for (invested, planets) in [(0, 8), (8670, 25), (52_920, 50), (253_920, 100), (1_756_920, 250)]
+    {
         game.civs[0].invested.population = invested;
         assert_eq!(game.planets_supported(0), planets);
     }

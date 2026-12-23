@@ -103,14 +103,14 @@ broadcast = 5000
 
 [growth]                  # [T]
 colony_start_permille = 200
-per_tick_permille = 50
+per_tick_permille = 20
 conquest_keep_permille = 500
 
 [stability]               # [T]
 max = 1000
 start = 1000
 free_planets = 8          # supported = free_planets + sqrt(invested / invest_divisor)
-invest_divisor = 2
+invest_divisor = 30       # low values let one empire hold everything within an hour
 loss_per_planet = 2
 loss_max = 30
 recovery = 10
@@ -125,7 +125,7 @@ base_permille = 500
 full_home_permille = 950
 
 [combat]                  # [T]
-defender_bonus_permille = 250
+defender_bonus_permille = 2000 # defenders fight at three times their strength
 garrison_permille = 50    # of population
 regrow_permille = 200
 fortress = 2000

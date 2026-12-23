@@ -18,7 +18,8 @@ jobs:
       matrix:
         include:
           - { name: Windows, runner: windows-latest, target: x64 }
-          - { name: Mac, runner: macos-latest, target: universal2-apple-darwin }
+          # GitHub is short of ARM Macs. This installer works on both kinds.
+          - { name: Mac, runner: macos-15-intel, target: universal2-apple-darwin }
           - { name: Linux, runner: ubuntu-latest, target: x86_64 }
     steps:
       - uses: actions/checkout@v4

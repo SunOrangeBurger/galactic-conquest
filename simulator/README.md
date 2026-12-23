@@ -132,6 +132,30 @@ To go further, copy `galactic_sim/rl.py` and change what the bot sees
 (`observe`), the plans it can choose (`orders_for`), or its reward. Train against
 several opponents, or it only learns to beat one.
 
+**Look-ahead.** This bot doesn't train. It thinks during the match instead. Before it
+spends its credits, it imagines the next 100 ticks and picks the best plan:
+
+```sh
+galactic-sim play examples/lookahead_bot.py --matches 50
+```
+
+1. **Plan:** it lists 35 ways to split its credits between economy, military,
+   population and warships.
+2. **Guess:** fog hides the rivals, so it tries three guesses about their strength.
+3. **Simulate:** it plays every plan against every guess, on a tiny copy of the game
+   that only tracks totals such as income, fleet and planets.
+4. **Choose:** it follows the plan with the best average, and thinks again 5 ticks later.
+
+The starter bot's rules still move the fleets. In our test against three starter bots,
+it won 105 of 200 matches in the small galaxy. The same bot without the look-ahead
+won 70. It needs about 10 of the 4,700 milliseconds you have each tick, so there is
+plenty of room to think harder.
+
+We first tried to look ahead at fleet moves, and that made the bot worse. One hidden
+fleet changes a whole battle, so the simulated results were mostly wrong. Income is far
+easier to predict. If you add your own look-ahead, check that its predictions
+come true before you trust them.
+
 ## Use it from Python
 
 ```python

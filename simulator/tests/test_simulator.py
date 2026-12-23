@@ -11,7 +11,7 @@ from pathlib import Path
 
 from galactic_sim import GALAXIES, Game, event_rules, play_match, play_matches
 from galactic_sim.__main__ import main
-from galactic_sim.bots import BotError, builtin_names, load_bot
+from galactic_sim.bots import BotError, builtin_names, load_bot, starter_parts
 from galactic_sim.game import galaxy_rules
 from galactic_sim.play import summarize
 from galactic_sim.server import PracticeServer, connect, serve_recording
@@ -103,6 +103,20 @@ class Bots(unittest.TestCase):
         self.assertIsNone(mine["error"])
         self.assertFalse(mine["rejected"])
         self.assertGreater(mine["planets"], 1)
+
+    def test_the_look_ahead_bot_plays_fast_and_without_mistakes(self):
+        for seed in "ab":
+            match = play_match([str(EXAMPLES / "lookahead_bot.py"), "rule"], "duel", seed=seed)
+            mine = next(p for p in match["standings"] if p["bot"].endswith("lookahead_bot.py"))
+            self.assertIsNone(mine["error"])
+            self.assertFalse(mine["rejected"])
+            self.assertFalse(mine["late"])
+            self.assertEqual(mine["rank"], 1)
+
+    def test_starter_parts_are_a_private_copy(self):
+        (_, first, *_), (_, second, *_) = starter_parts(), starter_parts()
+        first.RULES.clear()
+        self.assertTrue(second.RULES)
 
     def test_a_crash_or_a_wrong_answer_only_costs_that_bot_its_tick(self):
         def broken(state, rules):

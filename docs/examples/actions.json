@@ -1,0 +1,10 @@
+{
+ "tick": 60,
+ "actions": [
+  {
+   "type": "invest",
+   "track": "tech",
+   "amount": 100000
+  }
+ ]
+}

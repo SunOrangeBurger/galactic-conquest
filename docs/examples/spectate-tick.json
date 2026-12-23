@@ -1,0 +1,3087 @@
+{
+ "civs": [
+  {
+   "civ_score": 1828.061,
+   "credits": 967.459,
+   "fallen_tick": null,
+   "galaxy_share": 24.076,
+   "homeworld_owner": "team_03",
+   "id": "team_03",
+   "income_per_tick": 971.71,
+   "planets_owned": 109,
+   "rank": 1,
+   "stability": 998,
+   "status": "active",
+   "strikeback_ends_tick": null
+  },
+  {
+   "civ_score": 404.326,
+   "credits": 201.796,
+   "fallen_tick": null,
+   "galaxy_share": 4.561,
+   "homeworld_owner": "team_04",
+   "id": "team_04",
+   "income_per_tick": 140.939,
+   "planets_owned": 15,
+   "rank": 2,
+   "stability": 1000,
+   "status": "active",
+   "strikeback_ends_tick": null
+  },
+  {
+   "civ_score": 205.71,
+   "credits": 333.348,
+   "fallen_tick": null,
+   "galaxy_share": 1.905,
+   "homeworld_owner": "team_08",
+   "id": "team_08",
+   "income_per_tick": 65.722,
+   "planets_owned": 8,
+   "rank": 3,
+   "stability": 1000,
+   "status": "active",
+   "strikeback_ends_tick": null
+  },
+  {
+   "civ_score": 164.553,
+   "credits": 111.807,
+   "fallen_tick": null,
+   "galaxy_share": 1.212,
+   "homeworld_owner": "team_06",
+   "id": "team_06",
+   "income_per_tick": 54.072,
+   "planets_owned": 2,
+   "rank": 4,
+   "stability": 1000,
+   "status": "active",
+   "strikeback_ends_tick": null
+  },
+  {
+   "civ_score": 154.515,
+   "credits": 149.157,
+   "fallen_tick": null,
+   "galaxy_share": 1.212,
+   "homeworld_owner": "team_05",
+   "id": "team_05",
+   "income_per_tick": 36.527,
+   "planets_owned": 6,
+   "rank": 5,
+   "stability": 1000,
+   "status": "active",
+   "strikeback_ends_tick": null
+  },
+  {
+   "civ_score": 154.397,
+   "credits": 140.228,
+   "fallen_tick": null,
+   "galaxy_share": 1.212,
+   "homeworld_owner": "team_07",
+   "id": "team_07",
+   "income_per_tick": 42.822,
+   "planets_owned": 3,
+   "rank": 6,
+   "stability": 1000,
+   "status": "active",
+   "strikeback_ends_tick": null
+  },
+  {
+   "civ_score": 90.671,
+   "credits": 25.752,
+   "fallen_tick": null,
+   "galaxy_share": 0.404,
+   "homeworld_owner": "team_02",
+   "id": "team_02",
+   "income_per_tick": 15.303,
+   "planets_owned": 1,
+   "rank": 7,
+   "stability": 1000,
+   "status": "active",
+   "strikeback_ends_tick": null
+  },
+  {
+   "civ_score": 88.264,
+   "credits": 12.59,
+   "fallen_tick": null,
+   "galaxy_share": 0.404,
+   "homeworld_owner": "team_01",
+   "id": "team_01",
+   "income_per_tick": 11.792,
+   "planets_owned": 1,
+   "rank": 8,
+   "stability": 1000,
+   "status": "active",
+   "strikeback_ends_tick": null
+  }
+ ],
+ "events": [
+  {
+   "captured": true,
+   "planet": "P241",
+   "sides": [
+    {
+     "after": 55,
+     "before": 62,
+     "owner": "team_03"
+    },
+    {
+     "after": 0,
+     "before": 18,
+     "owner": "team_04"
+    }
+   ],
+   "system": "S33",
+   "tick": 232,
+   "type": "battle",
+   "winner": "team_03"
+  },
+  {
+   "captured": true,
+   "planet": "P304",
+   "sides": [
+    {
+     "after": 398,
+     "before": 405,
+     "owner": "team_03"
+    },
+    {
+     "after": 0,
+     "before": 36,
+     "owner": "team_04"
+    }
+   ],
+   "system": "S33",
+   "tick": 232,
+   "type": "battle",
+   "winner": "team_03"
+  }
+ ],
+ "fleets": [
+  {
+   "arrives_tick": 233,
+   "departed_tick": 231,
+   "from": "S30",
+   "id": "F1",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 860,
+   "system": null,
+   "to": "S34"
+  },
+  {
+   "arrives_tick": 235,
+   "departed_tick": 231,
+   "from": "S51",
+   "id": "F20",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 28,
+   "system": null,
+   "to": "S33"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 229,
+   "from": "S51",
+   "id": "F24",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 31,
+   "system": null,
+   "to": "S33"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 230,
+   "from": "S65",
+   "id": "F27",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 15,
+   "system": null,
+   "to": "S19"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 231,
+   "from": "S47",
+   "id": "F28",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 84,
+   "system": null,
+   "to": "S51"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 231,
+   "from": "S65",
+   "id": "F30",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 52,
+   "system": null,
+   "to": "S18"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 231,
+   "from": "S68",
+   "id": "F32",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 35,
+   "system": null,
+   "to": "S50"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 231,
+   "from": "S61",
+   "id": "F34",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 36,
+   "system": null,
+   "to": "S68"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 231,
+   "from": "S18",
+   "id": "F5",
+   "kind": "scout",
+   "owner": "team_05",
+   "strength": 0,
+   "system": null,
+   "to": "S21"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 231,
+   "from": "S62",
+   "id": "F5",
+   "kind": "scout",
+   "owner": "team_07",
+   "strength": 0,
+   "system": null,
+   "to": "S80"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 231,
+   "from": "S33",
+   "id": "F7",
+   "kind": "scout",
+   "owner": "team_07",
+   "strength": 0,
+   "system": null,
+   "to": "S26"
+  },
+  {
+   "arrives_tick": 233,
+   "departed_tick": 231,
+   "from": "S16",
+   "id": "F12",
+   "kind": "war",
+   "owner": "team_08",
+   "strength": 14,
+   "system": null,
+   "to": "S15"
+  },
+  {
+   "id": "F1",
+   "kind": "war",
+   "owner": "team_01",
+   "strength": 2641,
+   "system": "S40"
+  },
+  {
+   "id": "F2",
+   "kind": "scout",
+   "owner": "team_01",
+   "strength": 0,
+   "system": "S40"
+  },
+  {
+   "id": "F3",
+   "kind": "scout",
+   "owner": "team_01",
+   "strength": 0,
+   "system": "S40"
+  },
+  {
+   "id": "F4",
+   "kind": "scout",
+   "owner": "team_01",
+   "strength": 0,
+   "system": "S40"
+  },
+  {
+   "id": "F1",
+   "kind": "war",
+   "owner": "team_02",
+   "strength": 633,
+   "system": "S13"
+  },
+  {
+   "id": "F2",
+   "kind": "scout",
+   "owner": "team_02",
+   "strength": 0,
+   "system": "S13"
+  },
+  {
+   "id": "F3",
+   "kind": "scout",
+   "owner": "team_02",
+   "strength": 0,
+   "system": "S13"
+  },
+  {
+   "id": "F4",
+   "kind": "scout",
+   "owner": "team_02",
+   "strength": 0,
+   "system": "S13"
+  },
+  {
+   "id": "F5",
+   "kind": "scout",
+   "owner": "team_02",
+   "strength": 0,
+   "system": "S13"
+  },
+  {
+   "id": "F6",
+   "kind": "scout",
+   "owner": "team_02",
+   "strength": 0,
+   "system": "S13"
+  },
+  {
+   "id": "F7",
+   "kind": "scout",
+   "owner": "team_02",
+   "strength": 0,
+   "system": "S13"
+  },
+  {
+   "id": "F5",
+   "kind": "scout",
+   "owner": "team_03",
+   "strength": 0,
+   "system": "S54"
+  },
+  {
+   "id": "F6",
+   "kind": "scout",
+   "owner": "team_03",
+   "strength": 0,
+   "system": "S33"
+  },
+  {
+   "id": "F7",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 12,
+   "system": "S54"
+  },
+  {
+   "id": "F8",
+   "kind": "scout",
+   "owner": "team_03",
+   "strength": 0,
+   "system": "S54"
+  },
+  {
+   "id": "F9",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 16,
+   "system": "S54"
+  },
+  {
+   "id": "F11",
+   "kind": "scout",
+   "owner": "team_03",
+   "strength": 0,
+   "system": "S33"
+  },
+  {
+   "id": "F12",
+   "kind": "scout",
+   "owner": "team_03",
+   "strength": 0,
+   "system": "S62"
+  },
+  {
+   "id": "F13",
+   "kind": "scout",
+   "owner": "team_03",
+   "strength": 0,
+   "system": "S62"
+  },
+  {
+   "id": "F14",
+   "kind": "scout",
+   "owner": "team_03",
+   "strength": 0,
+   "system": "S62"
+  },
+  {
+   "id": "F15",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 23,
+   "system": "S33"
+  },
+  {
+   "id": "F16",
+   "kind": "scout",
+   "owner": "team_03",
+   "strength": 0,
+   "system": "S33"
+  },
+  {
+   "id": "F17",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 89,
+   "system": "S33"
+  },
+  {
+   "id": "F18",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 152,
+   "system": "S33"
+  },
+  {
+   "id": "F19",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 213,
+   "system": "S33"
+  },
+  {
+   "id": "F21",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 92,
+   "system": "S33"
+  },
+  {
+   "id": "F22",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 42,
+   "system": "S33"
+  },
+  {
+   "id": "F23",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 31,
+   "system": "S33"
+  },
+  {
+   "id": "F25",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 32,
+   "system": "S68"
+  },
+  {
+   "id": "F26",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 32,
+   "system": "S61"
+  },
+  {
+   "id": "F29",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 86,
+   "system": "S47"
+  },
+  {
+   "id": "F31",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 35,
+   "system": "S50"
+  },
+  {
+   "id": "F33",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 36,
+   "system": "S68"
+  },
+  {
+   "id": "F35",
+   "kind": "war",
+   "owner": "team_03",
+   "strength": 37,
+   "system": "S61"
+  },
+  {
+   "id": "F1",
+   "kind": "war",
+   "owner": "team_04",
+   "strength": 808,
+   "system": "S11"
+  },
+  {
+   "id": "F6",
+   "kind": "scout",
+   "owner": "team_04",
+   "strength": 0,
+   "system": "S24"
+  },
+  {
+   "id": "F7",
+   "kind": "scout",
+   "owner": "team_04",
+   "strength": 0,
+   "system": "S63"
+  },
+  {
+   "id": "F8",
+   "kind": "scout",
+   "owner": "team_04",
+   "strength": 0,
+   "system": "S66"
+  },
+  {
+   "id": "F9",
+   "kind": "scout",
+   "owner": "team_04",
+   "strength": 0,
+   "system": "S26"
+  },
+  {
+   "id": "F10",
+   "kind": "scout",
+   "owner": "team_04",
+   "strength": 0,
+   "system": "S26"
+  },
+  {
+   "id": "F11",
+   "kind": "war",
+   "owner": "team_04",
+   "strength": 14,
+   "system": "S11"
+  },
+  {
+   "id": "F1",
+   "kind": "war",
+   "owner": "team_05",
+   "strength": 1386,
+   "system": "S12"
+  },
+  {
+   "id": "F1",
+   "kind": "war",
+   "owner": "team_06",
+   "strength": 2279,
+   "system": "S45"
+  },
+  {
+   "id": "F2",
+   "kind": "scout",
+   "owner": "team_06",
+   "strength": 0,
+   "system": "S45"
+  },
+  {
+   "id": "F3",
+   "kind": "scout",
+   "owner": "team_06",
+   "strength": 0,
+   "system": "S45"
+  },
+  {
+   "id": "F4",
+   "kind": "scout",
+   "owner": "team_06",
+   "strength": 0,
+   "system": "S45"
+  },
+  {
+   "id": "F1",
+   "kind": "war",
+   "owner": "team_07",
+   "strength": 454,
+   "system": "S63"
+  },
+  {
+   "id": "F8",
+   "kind": "scout",
+   "owner": "team_07",
+   "strength": 0,
+   "system": "S41"
+  },
+  {
+   "id": "F9",
+   "kind": "scout",
+   "owner": "team_07",
+   "strength": 0,
+   "system": "S51"
+  },
+  {
+   "id": "F1",
+   "kind": "war",
+   "owner": "team_08",
+   "strength": 805,
+   "system": "S15"
+  },
+  {
+   "id": "F8",
+   "kind": "scout",
+   "owner": "team_08",
+   "strength": 0,
+   "system": "S63"
+  },
+  {
+   "id": "F9",
+   "kind": "scout",
+   "owner": "team_08",
+   "strength": 0,
+   "system": "S66"
+  },
+  {
+   "id": "F10",
+   "kind": "scout",
+   "owner": "team_08",
+   "strength": 0,
+   "system": "S16"
+  },
+  {
+   "id": "F11",
+   "kind": "scout",
+   "owner": "team_08",
+   "strength": 0,
+   "system": "S16"
+  }
+ ],
+ "planets": [
+  {
+   "garrison": 0,
+   "id": "P1",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 52,
+   "id": "P2",
+   "owner": "team_07",
+   "population": 1050
+  },
+  {
+   "garrison": 0,
+   "id": "P3",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P4",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 73,
+   "id": "P5",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 0,
+   "id": "P6",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P7",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P8",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 36,
+   "id": "P9",
+   "owner": "team_03",
+   "population": 734
+  },
+  {
+   "garrison": 20,
+   "id": "P10",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 20,
+   "id": "P11",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 20,
+   "id": "P12",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P13",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P14",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P15",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 98,
+   "id": "P16",
+   "owner": "team_06",
+   "population": 1960
+  },
+  {
+   "garrison": 0,
+   "id": "P17",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P18",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 24,
+   "id": "P19",
+   "owner": "team_08",
+   "population": 492
+  },
+  {
+   "garrison": 0,
+   "id": "P20",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P21",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P22",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P23",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P24",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P25",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P26",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P27",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P28",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P29",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P30",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 20,
+   "id": "P31",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 10,
+   "id": "P32",
+   "owner": "team_03",
+   "population": 209
+  },
+  {
+   "garrison": 20,
+   "id": "P33",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 41,
+   "id": "P34",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P35",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P36",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P37",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P38",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P39",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 6,
+   "id": "P40",
+   "owner": "team_03",
+   "population": 125
+  },
+  {
+   "garrison": 0,
+   "id": "P41",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P42",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P43",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 20,
+   "id": "P44",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P45",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P46",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P47",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P48",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P49",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P50",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 20,
+   "id": "P51",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 41,
+   "id": "P52",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 20,
+   "id": "P53",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P54",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P55",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P56",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P57",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P58",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P59",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P60",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P61",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P62",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P63",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 20,
+   "id": "P64",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P65",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P66",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P67",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P68",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P69",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P70",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P71",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P72",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P73",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 15,
+   "id": "P74",
+   "owner": "team_04",
+   "population": 306
+  },
+  {
+   "garrison": 6,
+   "id": "P75",
+   "owner": "team_04",
+   "population": 130
+  },
+  {
+   "garrison": 0,
+   "id": "P76",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P77",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P78",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P79",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P80",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 125,
+   "id": "P81",
+   "owner": "team_03",
+   "population": 2515
+  },
+  {
+   "garrison": 73,
+   "id": "P82",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 0,
+   "id": "P83",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P84",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 33,
+   "id": "P85",
+   "owner": "team_03",
+   "population": 661
+  },
+  {
+   "garrison": 0,
+   "id": "P86",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 42,
+   "id": "P87",
+   "owner": "team_04",
+   "population": 851
+  },
+  {
+   "garrison": 0,
+   "id": "P88",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P89",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P90",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 186,
+   "id": "P91",
+   "owner": "team_08",
+   "population": 3734
+  },
+  {
+   "garrison": 36,
+   "id": "P92",
+   "owner": "team_03",
+   "population": 734
+  },
+  {
+   "garrison": 0,
+   "id": "P93",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P94",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P95",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P96",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P97",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 73,
+   "id": "P98",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 0,
+   "id": "P99",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P100",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 21,
+   "id": "P101",
+   "owner": "team_08",
+   "population": 422
+  },
+  {
+   "garrison": 0,
+   "id": "P102",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 45,
+   "id": "P103",
+   "owner": "team_07",
+   "population": 910
+  },
+  {
+   "garrison": 0,
+   "id": "P104",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 14,
+   "id": "P105",
+   "owner": "team_08",
+   "population": 281
+  },
+  {
+   "garrison": 0,
+   "id": "P106",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P107",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P108",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P109",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P110",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 73,
+   "id": "P111",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 0,
+   "id": "P112",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P113",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 73,
+   "id": "P114",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 26,
+   "id": "P115",
+   "owner": "team_03",
+   "population": 524
+  },
+  {
+   "garrison": 20,
+   "id": "P116",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 20,
+   "id": "P117",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P118",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P119",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P120",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P121",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 13,
+   "id": "P122",
+   "owner": "team_03",
+   "population": 652
+  },
+  {
+   "garrison": 0,
+   "id": "P123",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P124",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 20,
+   "id": "P125",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P126",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P127",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P128",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P129",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P130",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P131",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P132",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P133",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 47,
+   "id": "P134",
+   "owner": "team_03",
+   "population": 954
+  },
+  {
+   "garrison": 0,
+   "id": "P135",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P136",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P137",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P138",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P139",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P140",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P141",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P142",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P143",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 125,
+   "id": "P144",
+   "owner": "team_03",
+   "population": 2518
+  },
+  {
+   "garrison": 0,
+   "id": "P145",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 29,
+   "id": "P146",
+   "owner": "team_03",
+   "population": 587
+  },
+  {
+   "garrison": 203,
+   "id": "P147",
+   "owner": "team_06",
+   "population": 4061
+  },
+  {
+   "garrison": 0,
+   "id": "P148",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P149",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P150",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P151",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 400,
+   "id": "P152",
+   "owner": "team_07",
+   "population": 8000
+  },
+  {
+   "garrison": 0,
+   "id": "P153",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P154",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P155",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 73,
+   "id": "P156",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 20,
+   "id": "P157",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P158",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P159",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P160",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 29,
+   "id": "P161",
+   "owner": "team_04",
+   "population": 584
+  },
+  {
+   "garrison": 0,
+   "id": "P162",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P163",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P164",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P165",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P166",
+   "owner": "team_03",
+   "population": 838
+  },
+  {
+   "garrison": 0,
+   "id": "P167",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P168",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 5,
+   "id": "P169",
+   "owner": "team_04",
+   "population": 115
+  },
+  {
+   "garrison": 0,
+   "id": "P170",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P171",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 73,
+   "id": "P172",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 0,
+   "id": "P173",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P174",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 125,
+   "id": "P175",
+   "owner": "team_03",
+   "population": 2518
+  },
+  {
+   "garrison": 0,
+   "id": "P176",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P177",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P178",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P179",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 73,
+   "id": "P180",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 0,
+   "id": "P181",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P182",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 20,
+   "id": "P183",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 14,
+   "id": "P184",
+   "owner": "team_08",
+   "population": 281
+  },
+  {
+   "garrison": 14,
+   "id": "P185",
+   "owner": "team_05",
+   "population": 281
+  },
+  {
+   "garrison": 0,
+   "id": "P186",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P187",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P188",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P189",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P190",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P191",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P192",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P193",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P194",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P195",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P196",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 18,
+   "id": "P197",
+   "owner": "team_04",
+   "population": 373
+  },
+  {
+   "garrison": 0,
+   "id": "P198",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P199",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P200",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P201",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P202",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 14,
+   "id": "P203",
+   "owner": "team_05",
+   "population": 281
+  },
+  {
+   "garrison": 0,
+   "id": "P204",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P205",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 73,
+   "id": "P206",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 20,
+   "id": "P207",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P208",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P209",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 73,
+   "id": "P210",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 0,
+   "id": "P211",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P212",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P213",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P214",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 150,
+   "id": "P215",
+   "owner": "team_05",
+   "population": 3014
+  },
+  {
+   "garrison": 0,
+   "id": "P216",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P217",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P218",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 73,
+   "id": "P219",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 10,
+   "id": "P220",
+   "owner": "team_08",
+   "population": 211
+  },
+  {
+   "garrison": 0,
+   "id": "P221",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P222",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P223",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P224",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P225",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P226",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P227",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P228",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P229",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P230",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P231",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P232",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P233",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P234",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 15,
+   "id": "P235",
+   "owner": "team_03",
+   "population": 314
+  },
+  {
+   "garrison": 0,
+   "id": "P236",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 15,
+   "id": "P237",
+   "owner": "team_03",
+   "population": 314
+  },
+  {
+   "garrison": 41,
+   "id": "P238",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P239",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P240",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 1,
+   "id": "P241",
+   "owner": "team_03",
+   "population": 167
+  },
+  {
+   "garrison": 20,
+   "id": "P242",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 37,
+   "id": "P243",
+   "owner": "team_04",
+   "population": 752
+  },
+  {
+   "garrison": 17,
+   "id": "P244",
+   "owner": "team_03",
+   "population": 356
+  },
+  {
+   "garrison": 0,
+   "id": "P245",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P246",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P247",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P248",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 31,
+   "id": "P249",
+   "owner": "team_03",
+   "population": 629
+  },
+  {
+   "garrison": 41,
+   "id": "P250",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 20,
+   "id": "P251",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P252",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P253",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P254",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P255",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P256",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P257",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P258",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P259",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P260",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 17,
+   "id": "P261",
+   "owner": "team_08",
+   "population": 351
+  },
+  {
+   "garrison": 0,
+   "id": "P262",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P263",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P264",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P265",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P266",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P267",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P268",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P269",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P270",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P271",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P272",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 36,
+   "id": "P273",
+   "owner": "team_04",
+   "population": 730
+  },
+  {
+   "garrison": 25,
+   "id": "P274",
+   "owner": "team_03",
+   "population": 503
+  },
+  {
+   "garrison": 0,
+   "id": "P275",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P276",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 14,
+   "id": "P277",
+   "owner": "team_04",
+   "population": 292
+  },
+  {
+   "garrison": 0,
+   "id": "P278",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P279",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P280",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P281",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P282",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P283",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 304,
+   "id": "P284",
+   "owner": "team_03",
+   "population": 6088
+  },
+  {
+   "garrison": 0,
+   "id": "P285",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P286",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P287",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P288",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P289",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P290",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 15,
+   "id": "P291",
+   "owner": "team_04",
+   "population": 318
+  },
+  {
+   "garrison": 0,
+   "id": "P292",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P293",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P294",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P295",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P296",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P297",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P298",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P299",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P300",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P301",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P302",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P303",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 2,
+   "id": "P304",
+   "owner": "team_03",
+   "population": 334
+  },
+  {
+   "garrison": 25,
+   "id": "P305",
+   "owner": "team_03",
+   "population": 514
+  },
+  {
+   "garrison": 36,
+   "id": "P306",
+   "owner": "team_03",
+   "population": 734
+  },
+  {
+   "garrison": 0,
+   "id": "P307",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P308",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 11,
+   "id": "P309",
+   "owner": "team_05",
+   "population": 225
+  },
+  {
+   "garrison": 0,
+   "id": "P310",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P311",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P312",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P313",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P314",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 12,
+   "id": "P315",
+   "owner": "team_04",
+   "population": 255
+  },
+  {
+   "garrison": 0,
+   "id": "P316",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P317",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P318",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P319",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P320",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P321",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P322",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P323",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P324",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 77,
+   "id": "P325",
+   "owner": "team_04",
+   "population": 1544
+  },
+  {
+   "garrison": 0,
+   "id": "P326",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P327",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 193,
+   "id": "P328",
+   "owner": "team_04",
+   "population": 3877
+  },
+  {
+   "garrison": 0,
+   "id": "P329",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 9,
+   "id": "P330",
+   "owner": "team_05",
+   "population": 182
+  },
+  {
+   "garrison": 0,
+   "id": "P331",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P332",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 14,
+   "id": "P333",
+   "owner": "team_04",
+   "population": 289
+  },
+  {
+   "garrison": 0,
+   "id": "P334",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 16,
+   "id": "P335",
+   "owner": "team_03",
+   "population": 335
+  },
+  {
+   "garrison": 0,
+   "id": "P336",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P337",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P338",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P339",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P340",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 37,
+   "id": "P341",
+   "owner": "team_03",
+   "population": 754
+  },
+  {
+   "garrison": 0,
+   "id": "P342",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P343",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 23,
+   "id": "P344",
+   "owner": "team_03",
+   "population": 461
+  },
+  {
+   "garrison": 0,
+   "id": "P345",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 26,
+   "id": "P346",
+   "owner": "team_03",
+   "population": 524
+  },
+  {
+   "garrison": 0,
+   "id": "P347",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P348",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P349",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 73,
+   "id": "P350",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 0,
+   "id": "P351",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P352",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P353",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P354",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 28,
+   "id": "P355",
+   "owner": "team_05",
+   "population": 562
+  },
+  {
+   "garrison": 0,
+   "id": "P356",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 10,
+   "id": "P357",
+   "owner": "team_03",
+   "population": 211
+  },
+  {
+   "garrison": 0,
+   "id": "P358",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P359",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P360",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P361",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 106,
+   "id": "P362",
+   "owner": "team_01",
+   "population": 2125
+  },
+  {
+   "garrison": 435,
+   "id": "P363",
+   "owner": "team_02",
+   "population": 8714
+  },
+  {
+   "garrison": 41,
+   "id": "P364",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P365",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P366",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P367",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 41,
+   "id": "P368",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 17,
+   "id": "P369",
+   "owner": "team_08",
+   "population": 351
+  },
+  {
+   "garrison": 41,
+   "id": "P370",
+   "owner": "team_03",
+   "population": 839
+  },
+  {
+   "garrison": 0,
+   "id": "P371",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P372",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P373",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P374",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P375",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P376",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P377",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P378",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P379",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P380",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P381",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P382",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P383",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P384",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P385",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P386",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 36,
+   "id": "P387",
+   "owner": "team_04",
+   "population": 730
+  },
+  {
+   "garrison": 20,
+   "id": "P388",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P389",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P390",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 0,
+   "id": "P391",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 20,
+   "id": "P392",
+   "owner": "team_03",
+   "population": 419
+  },
+  {
+   "garrison": 15,
+   "id": "P393",
+   "owner": "team_03",
+   "population": 314
+  },
+  {
+   "garrison": 0,
+   "id": "P394",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 73,
+   "id": "P395",
+   "owner": "team_03",
+   "population": 1469
+  },
+  {
+   "garrison": 0,
+   "id": "P396",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 26,
+   "id": "P397",
+   "owner": "team_03",
+   "population": 524
+  },
+  {
+   "garrison": 0,
+   "id": "P398",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P399",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 125,
+   "id": "P400",
+   "owner": "team_03",
+   "population": 2518
+  },
+  {
+   "garrison": 0,
+   "id": "P401",
+   "owner": null,
+   "population": 0
+  },
+  {
+   "garrison": 0,
+   "id": "P402",
+   "owner": null,
+   "population": 0
+  }
+ ],
+ "result": null,
+ "state": "running",
+ "tick": 232
+}

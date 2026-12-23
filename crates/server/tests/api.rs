@@ -1,0 +1,216 @@
+//! The HTTP API, driven the way an agent drives it.
+
+use axum::body::Body;
+use axum::http::{Request, StatusCode};
+use axum::Router;
+use http_body_util::BodyExt;
+use serde_json::{json, Value};
+use server::{replay, router, Access, Log, Match, Options};
+use sim::game::Game;
+use sim::rules::Rules;
+use std::path::PathBuf;
+use std::time::Duration;
+use tower::ServiceExt;
+
+const TEAMS: usize = 5;
+
+struct Server {
+    api: Router,
+    log: PathBuf,
+}
+
+/// A match of five teams that waits for the organizers to start it.
+fn server(name: &str, fast: bool, edit: impl Fn(&mut Rules)) -> Server {
+    let mut rules = Rules::from_toml(include_str!("../../../config/rules.toml")).unwrap();
+    edit(&mut rules);
+    let access = Access::for_practice(TEAMS);
+    let teams: Vec<String> = access.teams.keys().cloned().collect();
+    let log = std::env::temp_dir().join(format!("galactic-{name}-{}.jsonl", std::process::id()));
+    let _ = std::fs::remove_file(&log);
+    let writer = Log::create(&log, &rules, "seed", &teams).unwrap();
+    let game = Game::new(rules, &teams, "seed").unwrap();
+    let options = Options { fast, start_when_ready: false, poll_limit: Duration::from_millis(600) };
+    let running = Match::new(game, "seed".into(), access, Some(writer), options);
+    tokio::spawn(running.clone().run());
+    Server { api: router(running), log }
+}
+
+impl Server {
+    async fn call(&self, method: &str, path: &str, token: &str, body: &str) -> (StatusCode, Value) {
+        let request = Request::builder()
+            .method(method)
+            .uri(format!("/api/v1{path}"))
+            .header("Authorization", format!("Bearer {token}"))
+            .body(Body::from(body.to_owned()))
+            .unwrap();
+        let response = self.api.clone().oneshot(request).await.unwrap();
+        let status = response.status();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+    }
+
+    async fn get(&self, path: &str) -> (StatusCode, Value) {
+        self.call("GET", path, "practice-01", "").await
+    }
+
+    async fn act(&self, team: usize, tick: u64, actions: Value) -> (StatusCode, Value) {
+        let body = json!({"tick": tick, "actions": actions}).to_string();
+        self.call("POST", "/actions", &format!("practice-0{team}"), &body).await
+    }
+
+    async fn admin(&self, what: &str) -> StatusCode {
+        self.call("POST", &format!("/admin/{what}"), "practice-admin", "").await.0
+    }
+}
+
+fn slow(rules: &mut Rules) {
+    (rules.clock.tick_ms, rules.clock.orders_ms) = (400, 300);
+}
+
+#[tokio::test]
+async fn every_endpoint_needs_the_right_token() {
+    let s = server("auth", false, slow);
+    for path in ["/rules", "/match", "/state", "/report?tick=1"] {
+        assert_eq!(s.call("GET", path, "nope", "").await.0, StatusCode::UNAUTHORIZED, "{path}");
+    }
+    for path in ["/spectate/map", "/spectate/tick"] {
+        assert_eq!(s.get(path).await.0, StatusCode::UNAUTHORIZED, "agents can't watch");
+        assert_eq!(s.call("GET", path, "practice-spectator", "").await.0, StatusCode::OK);
+    }
+    let start = s.call("POST", "/admin/resume", "practice-01", "").await.0;
+    assert_eq!(start, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn an_agent_plays_a_tick() {
+    let s = server("tick", false, slow);
+    assert_eq!(s.get("/state").await.0, StatusCode::NO_CONTENT, "not started");
+    assert_eq!(s.get("/match").await.1["state"], "waiting");
+    assert_eq!(s.admin("resume").await, StatusCode::OK);
+
+    let (_, state) = s.get("/state").await;
+    assert_eq!((&state["tick"], &state["you"]["id"]), (&json!(1), &json!("team_01")));
+    assert!(state["deadline_ms"].as_u64().unwrap() <= 300);
+
+    let actions = json!([
+        {"type": "invest", "track": "tech", "amount": 100},
+        {"type": "invest", "track": "tech", "amount": 9999},
+        {"type": "dance"},
+    ]);
+    let (status, reply) = s.act(1, 1, actions).await;
+    assert_eq!(status, StatusCode::OK);
+    let expected = json!([
+        {"index": 0, "status": "accepted"},
+        {"index": 1, "status": "rejected", "code": "insufficient_credits"},
+        {"index": 2, "status": "rejected", "code": "unknown_action"},
+    ]);
+    assert_eq!(reply["orders"], expected);
+
+    let (_, state) = s.get("/state?after=1").await;
+    assert_eq!((&state["tick"], &state["last_orders"]), (&json!(2), &expected));
+    assert_eq!(state["you"]["invested"]["tech"], 100);
+    assert_eq!(s.get("/report?tick=1").await.1["orders"], expected);
+    assert_eq!(s.get("/report?tick=9").await.0, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn the_last_valid_message_counts() {
+    let s = server("resend", false, slow);
+    s.admin("resume").await;
+    s.get("/state").await;
+    let invest = |n| json!([{"type": "invest", "track": "tech", "amount": n}]);
+    s.act(1, 1, invest(10)).await;
+    s.act(1, 1, invest(20)).await;
+    let broken = s.call("POST", "/actions", "practice-01", "{").await;
+    assert_eq!(broken, (StatusCode::BAD_REQUEST, json!({"error": "malformed_json"})));
+    let early = s.act(1, 7, invest(30)).await;
+    assert_eq!(early, (StatusCode::CONFLICT, json!({"error": "wrong_tick"})));
+
+    let (_, state) = s.get("/state?after=1").await;
+    assert_eq!(state["you"]["invested"]["tech"], 20);
+    let late = s.act(1, 1, invest(30)).await;
+    assert_eq!(late, (StatusCode::CONFLICT, json!({"error": "late_submission"})));
+}
+
+#[tokio::test]
+async fn silent_agents_do_not_hold_up_a_tick_and_a_pause_does() {
+    let s = server("pause", false, |r| (r.clock.tick_ms, r.clock.orders_ms) = (100, 60));
+    s.admin("resume").await;
+    let began = std::time::Instant::now();
+    let third = s.call("GET", "/spectate/tick?after=2", "practice-admin", "").await.1;
+    assert_eq!(third["tick"], 3);
+    let took = began.elapsed().as_millis();
+    assert!((255..500).contains(&took), "three ticks of 100 ms took {took} ms");
+
+    s.admin("pause").await;
+    tokio::time::sleep(Duration::from_millis(150)).await;
+    let tick = s.get("/match").await.1["tick"].as_u64().unwrap();
+    assert_eq!(s.get("/match").await.1["state"], "paused");
+    assert_eq!(s.get(&format!("/state?after={}", tick - 1)).await.0, StatusCode::NO_CONTENT);
+    s.admin("resume").await;
+    assert_eq!(s.get(&format!("/state?after={}", tick - 1)).await.1["tick"], tick);
+}
+
+#[tokio::test]
+async fn a_whole_match_runs_and_its_log_replays_exactly() {
+    let s = server("whole", true, |r| {
+        r.clock.ticks = 30;
+        r.clock.audience_delay_ticks = 3;
+        r.clock.tick_ms = 40;
+    });
+    s.admin("resume").await;
+    for tick in 1..=30 {
+        for team in 1..=TEAMS {
+            let (status, state) = s
+                .call(
+                    "GET",
+                    &format!("/state?after={}", tick - 1),
+                    &format!("practice-0{team}"),
+                    "",
+                )
+                .await;
+            assert_eq!((status, &state["tick"]), (StatusCode::OK, &json!(tick)));
+            let planet = &state["you"]["homeworld"];
+            let build =
+                json!([{"type": "build", "planet": planet, "unit": "warship", "quantity": 2}]);
+            assert_eq!(s.act(team, tick, build).await.0, StatusCode::OK);
+        }
+    }
+    let (_, last) = s.get("/state?after=30").await;
+    assert_eq!(last["match"]["state"], "finished");
+    let (_, info) = s.get("/match").await;
+    assert_eq!((&info["state"], &info["seed"]), (&json!("finished"), &json!("seed")));
+    assert_eq!(info["standings"].as_array().unwrap().len(), TEAMS);
+
+    // The audience catches up with the end three ticks later.
+    let watch = |after| {
+        let path = format!("/spectate/tick?after={after}");
+        let api = &s;
+        async move { api.call("GET", &path, "practice-spectator", "").await.1 }
+    };
+    assert_eq!(watch(26).await["tick"], 27);
+    tokio::time::sleep(Duration::from_millis(250)).await;
+    let end = watch(0).await;
+    assert_eq!((&end["tick"], &end["state"]), (&json!(30), &json!("finished")));
+
+    let mut ticks = 0;
+    let game = replay(&s.log, |_, _| ticks += 1).unwrap();
+    assert_eq!((ticks, game.tick), (31, 31));
+
+    // A changed order doesn't go unnoticed.
+    let log = std::fs::read_to_string(&s.log).unwrap();
+    std::fs::write(&s.log, log.replacen("\"quantity\":2", "\"quantity\":3", 1)).unwrap();
+    assert!(replay(&s.log, |_, _| ()).err().unwrap().contains("tick 1 "));
+    std::fs::remove_file(&s.log).unwrap();
+}
+
+#[tokio::test]
+async fn teams_are_held_to_ten_requests_a_second() {
+    let s = server("rate", false, slow);
+    let mut refused = 0;
+    for _ in 0..20 {
+        refused += (s.get("/match").await.0 == StatusCode::TOO_MANY_REQUESTS) as usize;
+    }
+    assert!((8..=10).contains(&refused), "{refused} of 20 refused");
+    assert_eq!(s.call("GET", "/match", "practice-02", "").await.0, StatusCode::OK);
+}

@@ -1,0 +1,16 @@
+{
+ "events": [
+  {
+   "fleet": "F3",
+   "system": "S9",
+   "type": "mission_succeeded"
+  },
+  {
+   "fleet": "F4",
+   "system": "S17",
+   "type": "mission_succeeded"
+  }
+ ],
+ "orders": [],
+ "tick": 78
+}

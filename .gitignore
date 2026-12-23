@@ -1,4 +1,4 @@
 /target/
-/dashboard/node_modules/
-/dashboard/dist/
+/runs/
+__pycache__/
 *.log

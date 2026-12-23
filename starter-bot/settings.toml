@@ -1,0 +1,32 @@
+# Your bot's personality. The bot won't run until your team has replaced every
+# "choose" with a number, for example: aggression = 0.4
+# For ideas, look at the examples in the personalities folder. An exact copy of
+# one of them doesn't count as your own.
+
+[strategy]
+# All four go from 0.0 to 1.0.
+
+# How readily it attacks. At 1 it takes fights it only just wins. At 0 it wants
+# to be far stronger first, and spends less on warships.
+aggression = "choose"
+
+# New planets, or building up the ones it has? At 1 it grabs planets as fast as
+# it can pay for them. At 0 it waits until its planets are nearly full.
+expansion = "choose"
+
+# How early it tries missions to other stars. At 1 it goes at 50% odds. At 0 it
+# settles its whole home system first.
+risk = "choose"
+
+# How much of its fleet stays home, how much it spends on warships, and how far
+# fleets travel to protect planets.
+defence = "choose"
+
+[investment]
+# How investment credits are shared out. Only the proportions matter, so
+# 2/4/2/2 is the same as 20/40/20/20. Zero means "never choose this one".
+# The bot also buys extra population investment when it needs it to stay stable.
+military = "choose"
+economy = "choose"
+population = "choose"
+tech = "choose"

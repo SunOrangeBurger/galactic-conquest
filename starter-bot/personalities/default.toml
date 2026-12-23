@@ -1,0 +1,12 @@
+# Default: a bit of everything. The other ready-made examples are variations on it.
+[strategy]
+aggression = 0.6
+expansion = 0.7
+risk = 0.5
+defence = 0.3
+
+[investment]
+military = 20
+economy = 45
+population = 15
+tech = 20

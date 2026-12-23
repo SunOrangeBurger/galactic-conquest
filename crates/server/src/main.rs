@@ -48,6 +48,9 @@ struct Serve {
     /// Where to save the match log. It must not exist yet.
     #[arg(long)]
     log: PathBuf,
+    /// Carry on with the match in --log after a crash, with its own rules.
+    #[arg(long, conflicts_with_all = ["rules", "seed", "ticks"])]
+    resume: bool,
 }
 
 #[derive(Subcommand)]
@@ -172,29 +175,31 @@ async fn serve(args: Serve) -> Result<(), String> {
     rules.clock.ticks = args.ticks.unwrap_or(rules.clock.ticks);
     let access: Access = match (&args.teams, args.practice) {
         (Some(path), _) => {
-            serde_json::from_str(&read(path)?).map_err(|e| format!("{}: {e}", path.display()))?
+            let wrong = |e| format!("{}: {e}", path.display());
+            let access: Access =
+                serde_json::from_str(&read(path)?).map_err(|e| wrong(e.to_string()))?;
+            access.check().map_err(wrong)?;
+            access
         }
         (None, count) => Access::for_practice(count.unwrap_or_default()),
     };
-    let mut tokens: Vec<&String> = access.teams.values().collect();
-    tokens.extend([&access.admin_token, &access.spectator_token]);
-    tokens.sort();
-    if tokens[0].is_empty() || tokens.windows(2).any(|pair| pair[0] == pair[1]) {
-        return Err("every token must be different, and none can be empty".into());
-    }
-    let teams: Vec<String> = access.teams.keys().cloned().collect();
-    let seed = args.seed.unwrap_or_else(|| format!("{:032x}", rand::random::<u128>()));
-
-    let log = Log::create(&args.log, &rules, &seed, &teams)
-        .map_err(|e| format!("{}: {e}", args.log.display()))?;
-    let game = Game::new(rules, &teams, &seed)?;
     let options = Options {
         fast: args.fast,
         start_when_ready: args.start_when_ready,
         poll_limit: Duration::from_secs(30),
     };
-    println!("seed hash {}", blake3::hash(seed.as_bytes()).to_hex());
-    let running = Match::new(game, seed, access, Some(log), options);
+    let running = if args.resume {
+        let running = Match::resume(&args.log, access, options)?;
+        println!("the match is restored, and paused until POST /api/v1/admin/resume");
+        running
+    } else {
+        let teams: Vec<String> = access.teams.keys().cloned().collect();
+        let seed = args.seed.unwrap_or_else(|| format!("{:032x}", rand::random::<u128>()));
+        let log = Log::create(&args.log, &rules, &seed, &teams)
+            .map_err(|e| format!("{}: {e}", args.log.display()))?;
+        println!("seed hash {}", blake3::hash(seed.as_bytes()).to_hex());
+        Match::new(Game::new(rules, &teams, &seed)?, seed, access, Some(log), options)
+    };
 
     // The dashboard is plain files, with no secrets in them.
     let app =

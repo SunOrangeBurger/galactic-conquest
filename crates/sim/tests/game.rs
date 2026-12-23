@@ -614,3 +614,16 @@ fn spectators_see_everything_that_happened_in_a_tick() {
         })
     );
 }
+
+#[test]
+fn a_civ_always_learns_that_it_lost_a_planet() {
+    let mut game = game();
+    give(&mut game, 0, 5);
+    place(&mut game, 1, 5, 3, 500);
+    settle(&mut game);
+    step(&mut game, &[(1, Order::Attack { fleet: 5, planet: 5 })]);
+    assert_eq!(planet(&view(&game, 0), "P6")["owner"], "bob", "Ann has nothing left there");
+    settle(&mut game);
+    let lost = planet(&view(&game, 0), "P6");
+    assert_eq!((&lost["owner"], &lost["seen_tick"]), (&json!("bob"), &json!(3)));
+}

@@ -5,6 +5,7 @@ use contract::{parse_order, MatchState, MessageError, OrderStatus};
 use serde_json::{json, Value};
 use sim::game::{Event, Game};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 use tokio::sync::watch;
@@ -43,15 +44,21 @@ struct Live {
     views: Vec<String>,
     orders: BTreeMap<usize, Vec<Value>>,
     ready: BTreeSet<usize>,
+    past: Past,
+    /// Ticks since the end, while the audience catches up.
+    after_end: u32,
+    log: Option<Log>,
+}
+
+/// What agents and dashboards can still ask about finished ticks.
+#[derive(Default)]
+struct Past {
     /// Per finished tick, per civ: the results of its orders and what happened.
     reports: Vec<Vec<Value>>,
     /// The latest dashboard frames, oldest first.
     frames: VecDeque<(u32, Value)>,
     /// Every major event so far, with its tick.
     history: Vec<(u32, Value)>,
-    /// Ticks since the end, while the audience catches up.
-    after_end: u32,
-    log: Option<Log>,
 }
 
 impl Match {
@@ -62,21 +69,52 @@ impl Match {
         log: Option<Log>,
         options: Options,
     ) -> Arc<Match> {
+        let mut past = Past::default();
+        past.add_frame(&game, &[]);
+        Match::with_past(game, past, MatchState::Waiting, seed, access, log, options)
+    }
+
+    /// Goes on with a match that broke off, from its log. It stays paused until
+    /// an organizer resumes it, so that every agent can connect again.
+    pub fn resume(path: &Path, access: Access, options: Options) -> Result<Arc<Match>, String> {
+        let teams: Vec<String> = access.teams.keys().cloned().collect();
+        let mut past = Past::default();
+        let mut started = false;
+        let (log, game, seed) = Log::reopen(path, &teams, |game, events| {
+            if started {
+                past.add_reports(game, events);
+            }
+            started = true;
+            past.add_frame(game, events);
+        })?;
+        let state = match game.ended {
+            Some(_) => MatchState::Finished,
+            None => MatchState::Paused,
+        };
+        Ok(Match::with_past(game, past, state, seed, access, Some(log), options))
+    }
+
+    fn with_past(
+        game: Game,
+        past: Past,
+        state: MatchState,
+        seed: String,
+        access: Access,
+        log: Option<Log>,
+        options: Options,
+    ) -> Arc<Match> {
         let to_json = |r: Result<Value, _>| r.expect("game data is always serializable");
         let mut live = Live {
-            state: MatchState::Waiting,
+            state,
             opened: None,
             views: vec![],
             orders: BTreeMap::new(),
             ready: BTreeSet::new(),
-            reports: vec![],
-            frames: VecDeque::new(),
-            history: vec![],
+            past,
             after_end: 0,
             log,
             game,
         };
-        live.add_frame(&[]);
         live.prepare_views();
         let mut map = to_json(serde_json::to_value(live.game.spectate_map()));
         for (civ, info) in live.game.civs.iter().zip(map["civs"].as_array_mut().unwrap()) {
@@ -260,14 +298,14 @@ impl Match {
 
     pub(crate) fn report(&self, civ: usize, tick: u32) -> Option<Value> {
         let live = self.live();
-        live.reports.get((tick as usize).checked_sub(1)?)?.get(civ).cloned()
+        live.past.reports.get((tick as usize).checked_sub(1)?)?.get(civ).cloned()
     }
 
     /// The newest dashboard frame after `after`, with every major event since
     /// then. The audience's feed runs behind, but the organizers' doesn't.
     pub(crate) async fn watch(&self, after: Option<u32>, is_live: bool) -> Option<Value> {
         self.wait_for(|live| {
-            let newest = live.frames.back()?.0;
+            let newest = live.past.frames.back()?.0;
             let delay = match is_live {
                 true => 0,
                 false => live.game.rules.clock.audience_delay_ticks - live.after_end,
@@ -276,8 +314,8 @@ impl Match {
             if after.is_some_and(|after| visible <= after) {
                 return None;
             }
-            let mut frame = live.frames.iter().find(|f| f.0 == visible)?.1.clone();
-            let shown = live.history.iter().filter(|e| e.0 <= visible);
+            let mut frame = live.past.frames.iter().find(|f| f.0 == visible)?.1.clone();
+            let shown = live.past.history.iter().filter(|e| e.0 <= visible);
             let events: Vec<&Value> = match after {
                 Some(after) => shown.filter(|e| e.0 > after).map(|e| &e.1).collect(),
                 None => {
@@ -309,9 +347,8 @@ impl Live {
             // Going on without a log would make the result impossible to check.
             log.tick(tick, raw, self.game.fingerprint()).expect("can't write the match log");
         }
-        let civs = 0..self.game.civs.len();
-        self.reports.push(civs.map(|civ| self.game.report(civ, &events)).collect());
-        self.add_frame(&events);
+        self.past.add_reports(&self.game, &events);
+        self.past.add_frame(&self.game, &events);
         self.prepare_views();
         if self.game.ended.is_some() {
             self.state = MatchState::Finished;
@@ -325,18 +362,25 @@ impl Live {
             .collect();
     }
 
-    fn add_frame(&mut self, events: &[Event]) {
-        let frame = self.game.spectate_tick(events);
+    fn newest_frame(&self) -> &Value {
+        &self.past.frames.back().expect("there is always a frame").1
+    }
+}
+
+impl Past {
+    fn add_reports(&mut self, game: &Game, events: &[Event]) {
+        let civs = 0..game.civs.len();
+        self.reports.push(civs.map(|civ| json!(game.report(civ, events))).collect());
+    }
+
+    fn add_frame(&mut self, game: &Game, events: &[Event]) {
+        let frame = game.spectate_tick(events);
         for event in &frame.events {
             self.history.push((event.tick, json!(event)));
         }
         self.frames.push_back((frame.tick, json!(frame)));
-        if self.frames.len() > self.game.rules.clock.audience_delay_ticks as usize + 1 {
+        if self.frames.len() > game.rules.clock.audience_delay_ticks as usize + 1 {
             self.frames.pop_front();
         }
-    }
-
-    fn newest_frame(&self) -> &Value {
-        &self.frames.back().expect("there is always a frame").1
     }
 }

@@ -85,6 +85,20 @@ async fn every_endpoint_needs_the_right_token() {
     assert_eq!(start, StatusCode::UNAUTHORIZED);
 }
 
+#[test]
+fn event_tokens_must_be_safe() {
+    let access = |tokens: [&str; 4]| {
+        let [admin_token, spectator_token, a, b] = tokens.map(String::from);
+        let teams = [("team_01".into(), a), ("team_02".into(), b)].into();
+        Access { admin_token, spectator_token, teams, names: Default::default() }
+    };
+    assert_eq!(access(["w", "x", "y", "z"]).check(), Ok(()));
+    assert!(access(["w", "x", "y", "y"]).check().is_err(), "shared");
+    assert!(access(["w", "", "y", "z"]).check().is_err(), "empty");
+    assert!(access(["w", "x", "practice-01", "z"]).check().is_err(), "easy to guess");
+    assert!(access(["practice-admin", "x", "y", "z"]).check().is_err(), "easy to guess");
+}
+
 #[tokio::test]
 async fn an_agent_plays_a_tick() {
     let s = server("tick", false, slow);
@@ -229,6 +243,61 @@ async fn the_audience_watches_a_few_ticks_behind_until_the_end() {
         seen.push(frame["tick"].as_u64().unwrap());
     }
     assert_eq!(seen, [3, 4, 5, 6]);
+}
+
+/// Every team builds two warships a tick, from `first` to `last`.
+async fn play(s: &Server, first: u64, last: u64) {
+    for tick in first..=last {
+        for team in 1..=TEAMS {
+            let path = format!("/state?after={}", tick - 1);
+            let (_, state) = s.call("GET", &path, &format!("practice-0{team}"), "").await;
+            let planet = &state["you"]["homeworld"];
+            let build =
+                json!([{"type": "build", "planet": planet, "unit": "warship", "quantity": 2}]);
+            assert_eq!(s.act(team, tick, build).await.0, StatusCode::OK);
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_match_carries_on_after_a_crash() {
+    let short = |r: &mut Rules| r.clock.ticks = 20;
+    let whole = server("uninterrupted", true, short);
+    whole.admin("resume").await;
+    play(&whole, 1, 20).await;
+    whole.get("/state?after=20").await;
+
+    let crashed = server("crashed", true, short);
+    crashed.admin("resume").await;
+    play(&crashed, 1, 10).await;
+    crashed.get("/state?after=10").await;
+    // The server died while it was writing the next tick.
+    let mut saved = std::fs::read(&crashed.log).unwrap();
+    saved.extend(b"{\"tick\":11,\"ord");
+    let log = crashed.log.with_extension("restored.jsonl");
+    std::fs::write(&log, saved).unwrap();
+
+    let options =
+        Options { fast: true, start_when_ready: false, poll_limit: Duration::from_millis(600) };
+    let running = Match::resume(&log, Access::for_practice(TEAMS), options).unwrap();
+    tokio::spawn(running.clone().run());
+    let restored = Server { api: router(running), log };
+    let (_, info) = restored.get("/match").await;
+    assert_eq!((&info["state"], &info["tick"]), (&json!("paused"), &json!(11)));
+    assert_eq!(restored.get("/report?tick=3").await.1["orders"][0]["status"], "accepted");
+
+    restored.admin("resume").await;
+    play(&restored, 11, 20).await;
+    restored.get("/state?after=20").await;
+    let end = |s: &Server| replay(&s.log, |_, _| ()).unwrap().fingerprint();
+    assert_eq!(end(&whole), end(&restored));
+
+    let strangers = Access::for_practice(TEAMS + 1);
+    let options = Options { fast: true, start_when_ready: false, poll_limit: Duration::ZERO };
+    assert!(Match::resume(&restored.log, strangers, options).is_err(), "not the same teams");
+    for s in [whole, crashed, restored] {
+        std::fs::remove_file(s.log).unwrap();
+    }
 }
 
 #[tokio::test]

@@ -57,6 +57,19 @@ settings! {
     }
 }
 
+impl Clock {
+    /// Changes the speed of the match. The engine keeps its time after the
+    /// deadline, so only the time for orders changes.
+    pub fn set_tick_ms(&mut self, tick_ms: u64) -> Result<(), String> {
+        let for_engine = self.tick_ms - self.orders_ms;
+        if tick_ms <= for_engine {
+            return Err(format!("a tick must be longer than {for_engine} ms"));
+        }
+        (self.tick_ms, self.orders_ms) = (tick_ms, tick_ms - for_engine);
+        Ok(())
+    }
+}
+
 impl Rules {
     pub fn from_toml(text: &str) -> Result<Rules, String> {
         toml::from_str(text).map_err(|e| e.to_string())

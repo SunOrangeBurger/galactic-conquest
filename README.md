@@ -37,6 +37,10 @@ It waits for `POST /api/v1/admin/resume` before the first tick. Keep the log
 private during a match, because it contains the seed. Never start an event token
 with `practice-`, which is reserved for practice matches. The server refuses it.
 
+For the 30-minute practice match, add `--tick-ms 1000 --ticks 1800`. At one second
+per tick, bots have 0.7 seconds to send their orders. A bot that takes longer
+misses ticks, and its fleets carry on with earlier moves.
+
 If the server stops during a match, run the same command again with `--resume`
 added. It replays the log and waits, paused, on the tick that was open. Once the
 bots have connected again, send `POST /api/v1/admin/resume` to go on. At most the

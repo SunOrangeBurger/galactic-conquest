@@ -9,6 +9,7 @@ Each round changes the best settings a little and plays old and new on the same
 maps, against the same opponents. The new ones stay only if they rank higher.
 """
 import argparse
+import json
 import random
 import tomllib
 from pathlib import Path
@@ -23,7 +24,7 @@ TRACKS = ("military", "economy", "population", "tech")
 def write(path, settings):
     lines = []
     for section, values in settings.items():
-        lines += [f"[{section}]", *(f"{name} = {value}" for name, value in values.items()), ""]
+        lines += [f"[{section}]", *(f"{name} = {json.dumps(value)}" for name, value in values.items()), ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
 

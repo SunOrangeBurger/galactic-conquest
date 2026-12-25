@@ -4,6 +4,9 @@ decide() gets the same state and rules as the event's server sends, and returns 
 list of orders. docs/API.md explains every field and order.
 """
 
+# Your starting civilization. rules["civ_types"] lists them all.
+CIV_TYPE = "explorer"
+
 
 def decide(state, rules):
     you = state["you"]

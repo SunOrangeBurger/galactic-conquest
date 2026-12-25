@@ -2,14 +2,16 @@
 import contextlib
 import io
 import json
+import sys
 import tempfile
 import threading
 import time
 import unittest
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
-from galactic_sim import GALAXIES, Game, event_rules, play_match, play_matches
+from galactic_sim import GALAXIES, Game, check, event_rules, play_match, play_matches
 from galactic_sim.__main__ import main
 from galactic_sim.bots import BotError, builtin_names, load_bot, starter_parts
 from galactic_sim.game import galaxy_rules
@@ -22,6 +24,7 @@ except ImportError:
     rl = None
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
+STARTER = EXAMPLES.parent.parent / "starter-bot"
 
 
 def write_bot(folder, name, text):
@@ -118,6 +121,17 @@ class Bots(unittest.TestCase):
         self.assertIn("oops", mine["error"])
         self.assertNotIn("play.py", mine["error"])
 
+    def test_bots_get_the_civilization_they_choose(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = write_bot(folder, "mine.py", "CIV_TYPE = 'explorer'\n"
+                             "def decide(state, rules):\n    return []\n")
+            match = play_match([path, "rule@populist", "starter@raider", "idle"], ticks=2)
+            chosen = {p["bot"]: p["civ_type"] for p in match["standings"]}
+            self.assertEqual(chosen, {path: "explorer", "rule@populist": "populist",
+                                      "starter@raider": "warlord", "idle": "balanced"})
+            with self.assertRaises(BotError):
+                play_match([path, "rule@nobody"], "duel")
+
     def test_copies_of_a_bot_share_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
             write_bot(folder, "helpers.py", "count = [0]\n")
@@ -144,6 +158,45 @@ class ManyMatches(unittest.TestCase):
     def test_summary(self):
         row = summarize(play_matches(["rule", "idle"], 3, "duel", workers=1))[0]
         self.assertEqual((row["bot"], row["matches"], row["wins"]), ("rule", 3, 3))
+
+
+class ReadinessCheck(unittest.TestCase):
+    """Runs the check several times faster than students do."""
+
+    def check(self, bot=None, command=None):
+        said = []
+        with (mock.patch.object(check, "TICK_PAUSE", 0.05),
+              mock.patch.object(check, "REQUESTS_PER_SECOND", 100)):
+            ready = check.check_bot(check.command_for(bot, command), say=said.append)
+        return ready, "\n".join(said)
+
+    def test_good_bots_pass_everything(self):
+        starter = STARTER / "run.py"
+        settings = STARTER / "personalities" / "raider.toml"
+        command = (f'"{sys.executable}" "{starter}" --practice --settings "{settings}" '
+                   "--server {server} --token {token}")
+        for bot in ({"bot": "rule"}, {"command": command}):
+            with self.subTest(**bot):
+                ready, said = self.check(**bot)
+                self.assertTrue(ready, said)
+                self.assertEqual((said.count("PASS"), said.count("SKIP")), (10, 0), said)
+
+    def test_crashes_are_found_and_shown(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bot = write_bot(folder, "bot.py", "def decide(state, rules):\n"
+                            "    return [{'type': 'wait', 'why': state['fleets'][0]['id']}]\n")
+            ready, said = self.check(bot)
+        self.assertFalse(ready)
+        self.assertIn("IndexError", said)       # there is a stage without fleets
+        self.assertRegex(said, "FAIL  writes every message correctly: unknown_action")
+
+    def test_a_program_that_gives_up_fails(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bot = write_bot(folder, "quits.py", "print('I give up')\n")
+            ready, said = self.check(command=f'"{sys.executable}" "{bot}" {{server}} {{token}}')
+        self.assertFalse(ready)
+        self.assertIn("I give up", said)
+        self.assertEqual(said.count("FAIL"), 1)
 
 
 class CommandLine(unittest.TestCase):

@@ -6,9 +6,12 @@ orders. These all work as a bot's name:
     starter             the original starter bot
     starter@raider      the starter bot with one of its personalities
     rule, random, idle  simple opponents
+    rule@warlord        ... with a civilization other than balanced
     my_bot.py           a file with a decide(state, rules) function
     ../starter-bot      a folder with your own copy of the starter bot
     ../starter-bot@raider   ... with a personality or settings file
+
+A bot in a file chooses its civilization with a line such as CIV_TYPE = "warlord".
 """
 import importlib
 import importlib.util
@@ -44,27 +47,44 @@ def load_bot(name):
     """Return a fresh decide(state, rules). Nothing is shared with other copies of the bot."""
     if callable(name):
         return name
-    if name == "idle":
-        return lambda state, rules: []
-    if name in ("random", "rule"):
-        return _from_file(bundled("test-bots") / f"{name}_bot.py")
-    path, _, settings = name.rpartition("@") if "@" in name else (name, "", "")
+    path, _, choice = name.rpartition("@") if "@" in name else (name, "", "")
+    if path == "idle":
+        return _with_type(lambda state, rules: [], choice)
+    if path in ("random", "rule"):
+        return _from_file(bundled("test-bots") / f"{path}_bot.py", choice)
     if path == "starter":
-        return _from_starter(bundled("starter-bot"), settings or "default")
-    folder = Path(path).expanduser().resolve()
-    if folder.is_file() and not settings:
-        return _from_file(folder)
-    if (folder / "starter_bot").is_dir():
-        return _from_starter(folder, settings)
+        return _from_starter(bundled("starter-bot"), choice or "default")
+    place = Path(path).expanduser().resolve()
+    if place.is_file():
+        return _from_file(place, choice)
+    if (place / "starter_bot").is_dir():
+        return _from_starter(place, choice)
     raise BotError(f"I can't find a bot called {name!r}. Use a .py file, a starter bot folder, "
                    f"or one of: {', '.join(builtin_names())}")
 
 
-def _from_file(path):
+def civ_type_of(decide):
+    """The civilization that a loaded bot chose, or None. Without a choice it gets balanced."""
+    return getattr(decide, "civ_type", None)
+
+
+def unknown_type(choice, rules):
+    names = ", ".join(civ_type["name"] for civ_type in rules["civ_types"])
+    return f"there is no civilization called {choice!r}. Choose from: {names}"
+
+
+def _with_type(decide, choice):
+    def bot(state, rules):
+        return decide(state, rules)
+    bot.civ_type = choice or None
+    return bot
+
+
+def _from_file(path, choice=""):
     module = _import(path, path.parent)
     if not callable(getattr(module, "decide", None)):
         raise BotError(f"{path.name} needs a function called decide(state, rules)")
-    return module.decide
+    return _with_type(module.decide, choice or getattr(module, "CIV_TYPE", None))
 
 
 def starter_parts(folder=None):
@@ -97,7 +117,7 @@ def _from_starter(folder, settings):
         nonlocal numbers
         numbers = numbers or world.Rules(rules)
         return strategy.decide(world.World(state, numbers), chosen)
-    return decide
+    return _with_type(decide, getattr(chosen, "civilization", None))
 
 
 def _import(path, folder):

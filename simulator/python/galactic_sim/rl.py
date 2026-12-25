@@ -18,8 +18,8 @@ except ImportError as error:
     raise ImportError(f"training needs one more install ({error.name}): "
                       "pip install gymnasium numpy stable-baselines3") from None
 
-from .bots import load_bot
-from .game import Game
+from .bots import civ_type_of, load_bot
+from .game import Game, galaxy_rules
 from .play import label
 
 PLANS = ["save", "economy", "military", "population", "tech",
@@ -36,8 +36,9 @@ class GalacticEnv(gymnasium.Env):
     """
     metadata = {"render_modes": []}
 
-    def __init__(self, opponents=("rule",), galaxy="duel", ticks=None, rules=None):
-        self.opponents, self.galaxy, self.ticks, self.rules = opponents, galaxy, ticks, rules
+    def __init__(self, opponents=("rule",), galaxy="duel", civ_type="balanced", ticks=None):
+        self.opponents, self.civ_type = opponents, civ_type
+        self.rules = galaxy_rules(galaxy, ticks)
         self.action_space = gymnasium.spaces.Discrete(len(PLANS))
         self.observation_space = gymnasium.spaces.Box(-1, 1, (OBSERVATION_SIZE,), np.float32)
 
@@ -45,8 +46,10 @@ class GalacticEnv(gymnasium.Env):
         super().reset(seed=seed)
         rivals = label(self.opponents)
         map_seed = self.np_random.bytes(8).hex()
-        self.game = Game(["learner", *rivals], self.galaxy, self.ticks, map_seed, self.rules)
         self.players = {team: load_bot(bot) for team, bot in zip(rivals, self.opponents)}
+        types = {team: civ_type_of(decide) or "balanced" for team, decide in self.players.items()}
+        self.game = Game(["learner", *rivals], seed=map_seed, rules=self.rules,
+                         types={"learner": self.civ_type, **types})
         self.state = self.game.state("learner")
         return observe(self.state, self.game.rules), {}
 

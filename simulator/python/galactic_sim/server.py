@@ -10,7 +10,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import _engine
-from .bots import BotError, bundled, load_bot
+from .bots import BotError, bundled, civ_type_of, load_bot, unknown_type
 from .game import galaxy_rules, new_seed
 from .play import label
 
@@ -57,7 +57,10 @@ def _play_quietly(decide, address, token):
 
 
 def connect(decide, server, token, say=lambda text: None):
-    """Play a real match with a decide(state, rules) function. Returns the final standings."""
+    """Play a real match with a decide(state, rules) function. Returns the final standings.
+
+    It tells the server which civilization the bot chose, if it chose one.
+    """
     if "//" not in server:
         server = f"http://{server}"
     where = urllib.parse.urlsplit(server)
@@ -75,20 +78,25 @@ def _play(decide, connection, server, token, say):
                 connection.request(method, f"/api/v1{path}", body and json.dumps(body), headers)
                 response = connection.getresponse()
                 content = response.read()
-                if response.status == 401:
-                    raise PermissionError("the server didn't accept your token")
-                if response.status != 429 and response.status < 500:
+                if response.status not in (401, 429) and response.status < 500:
                     return response.status, json.loads(content) if content else None
-            except (OSError, http.client.HTTPException) as error:
+                problem = {401: "the server didn't accept your token. Check it for typos",
+                           429: "too many requests"}.get(response.status, "the server is busy")
+            except (OSError, http.client.HTTPException):
                 connection.close()
-                if isinstance(error, PermissionError):
-                    raise
+                problem = "lost the server"
             if attempt + 1 < attempts:
-                say("lost the server, trying again")
+                say(f"{problem}. Trying again")
                 time.sleep(min(0.5 * 2 ** attempt, 5))
         raise ConnectionError(f"can't reach {server}")
 
     _, rules = call("GET", "/rules", attempts=60)
+    choice = civ_type_of(decide)
+    if choice:
+        # A bot that restarts during a match can't change its choice, and plays on.
+        status, answer = call("POST", "/civ_type", {"type": choice}, attempts=60)
+        if status == 400:
+            raise BotError(unknown_type(choice, rules))
     tick = 0
     while True:
         status, state = call("GET", f"/state?after={tick}", attempts=60)
@@ -102,6 +110,7 @@ def _play(decide, connection, server, token, say):
             say(f"tick {tick}: score {you['civ_score']:.0f}, {you['planets_owned']} planets")
         try:
             orders = decide(state, rules)
+            json.dumps(orders)      # an order that can't be sent is a crash too
         except Exception:
             say(f"your bot crashed on tick {tick}:\n{traceback.format_exc()}")
             orders = []

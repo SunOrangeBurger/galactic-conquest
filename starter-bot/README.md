@@ -53,18 +53,18 @@ python run.py --try examples/state.json
 
 ## 2. Run it
 
-To watch it play a whole practice match on your own computer, run this in the main
-folder of the repository. It needs [Rust](https://rustup.rs), and leaves one place
-for your bot:
+To watch it play a whole practice match on your own computer, first install the
+training simulator in the `simulator` folder, next to this one. Its `README.md`
+says how. Then run this, which leaves one place for your bot:
 
 ```sh
-python tools/run_match.py --bots 7 --outside 1 --ticks 300
+galactic-sim serve
 ```
 
 It prints an address and a token. Use them in a second terminal, in this folder:
 
 ```sh
-python run.py --server http://127.0.0.1:8080 --token practice-08
+python run.py --server http://127.0.0.1:8080 --token practice-01
 ```
 
 At the event, use the address and token the organizers give you:

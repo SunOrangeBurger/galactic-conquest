@@ -1,4 +1,7 @@
 # Settler: grab empty planets quickly, and only take safer fights.
+[start]
+civilization = "populist"
+
 [strategy]
 aggression = 0.45
 expansion = 1.0

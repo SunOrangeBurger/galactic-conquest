@@ -26,6 +26,13 @@ struct Entry {
     fingerprint: String,
 }
 
+/// A team's choice of starting type, before the first tick.
+#[derive(Serialize, Deserialize)]
+struct Choice {
+    civ: usize,
+    civ_type: String,
+}
+
 pub struct Log(File);
 
 impl Log {
@@ -63,6 +70,10 @@ impl Log {
         }
         file.set_len(whole as u64).map_err(|e| wrong(e.to_string()))?;
         Ok((Log(file), replay(path, watch)?, header.seed))
+    }
+
+    pub fn choice(&mut self, civ: usize, civ_type: &str) -> io::Result<()> {
+        self.line(&Choice { civ, civ_type: civ_type.into() })
     }
 
     /// Saves a finished tick to disk before the next one opens.
@@ -108,10 +119,19 @@ fn play_again(
     let mut next = || lines.next().transpose().map_err(|e| e.to_string());
 
     let mut game = Game::new(header.rules, &header.teams, &header.seed)?;
-    watch(&game, &[], &SentOrders::new());
+    let mut started = false;
     while let Some(line) = next()? {
+        if let (false, Ok(Choice { civ, civ_type })) = (started, serde_json::from_str(&line)) {
+            let known = game.rules.civ_type(&civ_type).filter(|_| civ < game.civs.len());
+            game.choose_type(civ, known.ok_or(format!("civ {civ} can't be {civ_type}"))?);
+            continue;
+        }
         let entry: Entry = serde_json::from_str(&line)
             .map_err(|e| format!("after tick {}: {e}", game.tick - 1))?;
+        if !started {
+            watch(&game, &[], &SentOrders::new());
+            started = true;
+        }
         if entry.tick != game.tick {
             return Err(format!("expected tick {}, found {}", game.tick, entry.tick));
         }
@@ -125,6 +145,9 @@ fn play_again(
             return Err(format!("tick {} gives a different result", entry.tick));
         }
         watch(&game, &events, &entry.orders);
+    }
+    if !started {
+        watch(&game, &[], &SentOrders::new());
     }
     Ok(game)
 }

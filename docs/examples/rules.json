@@ -133,6 +133,7 @@
   "per_tick_permille": 20
  },
  "home": {
+  "default_type": "balanced",
   "homeworld_yield": 14,
   "other_min": 3,
   "others_total": 28,

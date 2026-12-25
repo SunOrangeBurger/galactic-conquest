@@ -5,6 +5,7 @@ import json
 import socket
 import sys
 import time
+import zlib
 
 
 def play(decide):
@@ -36,6 +37,9 @@ def play(decide):
     status, rules = call("GET", "/rules")
     if status != 200:
         sys.exit(f"refused: {status} {rules}")
+    # Any type will do, but not the same one for every bot.
+    types = [t["name"] for t in rules["civ_types"]]
+    call("POST", "/civ_type", {"type": types[zlib.crc32(token.encode()) % len(types)]})
     tick = 0
     while True:
         status, state = call("GET", f"/state?after={tick}")

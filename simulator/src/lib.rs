@@ -42,10 +42,25 @@ impl Engine {
 
 #[pymethods]
 impl Engine {
+    /// `types` maps a civ to its starting type. The others get the default.
     #[new]
-    fn new(py: Python<'_>, rules: &str, names: Vec<String>, seed: &str) -> PyResult<Engine> {
+    fn new(
+        py: Python<'_>,
+        rules: &str,
+        names: Vec<String>,
+        seed: &str,
+        types: BTreeMap<usize, String>,
+    ) -> PyResult<Engine> {
         let rules = read_rules(rules)?;
-        let game = py.detach(|| Game::new(rules, &names, seed)).map_err(PyValueError::new_err)?;
+        let mut game =
+            py.detach(|| Game::new(rules, &names, seed)).map_err(PyValueError::new_err)?;
+        for (civ, name) in types {
+            let civ_type = game.rules.civ_type(&name);
+            let civ_type = civ_type.filter(|_| civ < names.len()).ok_or_else(|| {
+                PyValueError::new_err(format!("there is no starting type called {name:?}"))
+            })?;
+            game.choose_type(civ, civ_type);
+        }
         Ok(Engine { game, events: vec![] })
     }
 

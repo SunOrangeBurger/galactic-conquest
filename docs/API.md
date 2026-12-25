@@ -9,9 +9,14 @@ Everything is JSON. The files in [`examples/`](examples) come from a real match.
 | --- | --- | --- |
 | `GET /rules` | Every cost and number | [rules.json](examples/rules.json) |
 | `GET /match` | Match status, current tick and ticks left | [match.json](examples/match.json) |
+| `POST /civ_type` | Your starting type, before the match starts | `{"type": "warlord"}`, answered with the same |
 | `GET /state?after=N` | The first open tick after N, or 204 after 30 seconds without one. Then ask again | [state.json](examples/state.json) |
 | `POST /actions` | Whether each order was accepted | [actions.json](examples/actions.json), [answer](examples/actions-answer.json) |
 | `GET /report?tick=N` | What happened to your civ on a past tick | [report.json](examples/report.json) |
+
+First choose your starting type, with a name from `civ_types` in the rules. Do it
+before you first ask for the state. You can change it until the first tick opens, and
+several teams can have the same type. A team that doesn't choose plays Balanced.
 
 Loop: ask for `state?after=<last tick>`, decide, send `actions` with the same `tick`.
 Stop when `match.state` is `finished` or `you.status` is `fallen`.
@@ -26,7 +31,7 @@ Notes on `state`:
   `ticks_estimate` (shortest and longest) and `mission_success`.
 - A travelling fleet has `"system": null` and `in_transit`. It can act at its next
   stop from `arrives_tick`. `destination` is the end of a longer move.
-- `news` covers the last 30 ticks, so expect to see the same item again.
+- `news` covers the last 30 ticks, so expect to see the same item again. `homeworld_captured` names the attacker in `by`.
 
 Orders: `invest`, `build`, `move`, `launch_mission`, `survey`, `colonize`, `attack`
 and `broadcast`. Several fleets can `attack` or `colonize` the same planet together.
@@ -37,9 +42,9 @@ A refused message has the form `{"error": "wrong_tick"}`.
 
 | Status | Codes |
 | --- | --- |
-| 400 | `malformed_json`, `schema_violation` |
+| 400 | `malformed_json`, `schema_violation`, `unknown_type` |
 | 401 | `unauthorized` |
-| 409 | `wrong_tick` (a future tick), `late_submission`, `civ_fallen` |
+| 409 | `wrong_tick` (a future tick), `late_submission`, `civ_fallen`, `match_started` (too late to choose a type) |
 | 429 | `rate_limited`, above 10 requests a second |
 
 A refused order has one of these codes. The others in the message still count.

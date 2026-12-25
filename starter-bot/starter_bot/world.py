@@ -19,12 +19,12 @@ class Rules:
         self.warship_cost = costs.get("warship", 5)
         self.scout_cost = costs.get("scout", 40)
         self.mission_cost = costs.get("mission", 100)
-        self.defender_bonus = 1 + combat.get("defender_bonus_permille", 250) / 1000
+        self.defender_bonus = 1 + combat.get("defender_bonus_permille", 2000) / 1000
         self.curve = invest.get("scale", 3000)
         self.military_bonus = invest.get("military_permille", 500) / 1000
         self.broadcast_unlock = invest.get("broadcast", 5000)
         self.free_planets = stability.get("free_planets", 8)
-        self.stability_divisor = stability.get("invest_divisor", 2)
+        self.stability_divisor = stability.get("invest_divisor", 30)
         self.population_per_yield = data.get("galaxy", {}).get("population_per_yield", 70)
 
     def population_investment_for(self, planets):

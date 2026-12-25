@@ -28,6 +28,10 @@ class Client:
     def rules(self):
         return self._keep_trying("GET", "/api/v1/rules")
 
+    def choose_civilization(self, name):
+        """Only works before the match starts, and before you ask for the first state."""
+        return self._keep_trying("POST", "/api/v1/civ_type", {"type": name})
+
     def state(self, after=None):
         """Wait for the next tick and return the state, or None if no tick has opened yet."""
         query = "" if after is None else f"?after={after}"
@@ -41,12 +45,12 @@ class Client:
         """Send orders once. If this fails, the next tick matters more than trying again."""
         return self._request("POST", "/api/v1/actions", {"tick": tick, "actions": actions}, timeout=4)
 
-    def _keep_trying(self, method, path):
+    def _keep_trying(self, method, path, body=None):
         """Ask until the server answers, waiting a little longer after each failure."""
         wait = 0.5
         while True:
             try:
-                return self._request(method, path, timeout=40)
+                return self._request(method, path, body, timeout=40)
             except ServerError as error:
                 if error.status in (401, 403):
                     log.error("The server didn't accept your token. Check it for typos. "

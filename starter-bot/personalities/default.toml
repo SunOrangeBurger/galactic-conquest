@@ -1,4 +1,7 @@
 # Default: a bit of everything. The other ready-made examples are variations on it.
+[start]
+civilization = "explorer"
+
 [strategy]
 aggression = 0.6
 expansion = 0.7

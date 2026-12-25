@@ -10,9 +10,23 @@ On macOS and Linux, you may need to type `python3` instead of `python`.
 ## 1. Give it a personality
 
 **The bot won't run until your team has done this.** Open `settings.toml` and
-replace every `"choose"` with a number.
+replace every `"choose"`.
 
-The first four settings go from 0 to 1:
+First pick your starting civilization, `civilization`. All five start with the same
+score, and several teams can pick the same one:
+
+| Civilization | Starts with |
+| --- | --- |
+| `"warlord"` | A big fleet, but the lowest income |
+| `"industrialist"` | Nearly twice the income of most, but a small fleet |
+| `"populist"` | A large population, but the smallest fleet |
+| `"explorer"` | Three scouts instead of one |
+| `"balanced"` | A bit of everything |
+
+The bot tells the server your choice when it connects. It can't change once the
+match has started.
+
+The next four settings go from 0 to 1:
 
 | Setting | Near 0 | Near 1 |
 | --- | --- | --- |
@@ -27,7 +41,8 @@ extra population investment when its empire is getting too big to stay stable,
 whatever you choose here.
 
 The `personalities` folder has five examples to learn from. An exact copy of one
-is refused, so change at least one number.
+is refused, so change at least one number. Changing
+only the civilization doesn't count.
 
 Then see what your bot would do in a saved moment of a match. This works without
 a server:
@@ -171,4 +186,6 @@ If the server refuses the whole message, the code is one of these:
 | `malformed_json`, `schema_violation` | The message isn't in the right format |
 | `unauthorized` | Your token is wrong |
 | `rate_limited` | You sent more than 10 requests in a second |
+| `match_started` | It is too late to choose a civilization. Normal after a restart |
+| `unknown_type` | There is no civilization with that name |
 | `civ_fallen` | Your civilization is out of the match |

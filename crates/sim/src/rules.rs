@@ -30,6 +30,7 @@ settings! {
     Home {
         homeworld_yield: i64, others_total: i64,
         other_min: i64, start_credits: i64, strikeback_ticks: u32,
+        default_type: String,
     }
     CivType { name: String, fleet: i64, income_milli: i64, population: i64, scouts: u32 }
     Costs { colonize: i64, warship: i64, scout: i64, mission: i64 }
@@ -73,5 +74,10 @@ impl Clock {
 impl Rules {
     pub fn from_toml(text: &str) -> Result<Rules, String> {
         toml::from_str(text).map_err(|e| e.to_string())
+    }
+
+    /// The index of a type in `civ_types`.
+    pub fn civ_type(&self, name: &str) -> Option<usize> {
+        self.civ_types.iter().position(|t| t.name == name)
     }
 }

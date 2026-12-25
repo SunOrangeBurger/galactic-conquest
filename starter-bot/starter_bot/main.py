@@ -19,7 +19,11 @@ SUMMARY_EVERY = 12          # ticks between progress lines, about once a minute
 def play(client, settings):
     """Play until the match ends or our civilization falls."""
     rules = Rules(client.rules())
-    log.info("Connected. Waiting for the next tick.")
+    try:
+        client.choose_civilization(settings.civilization)
+        log.info("Connected. We play as %s. Waiting for the first tick.", settings.civilization)
+    except ServerError as error:            # normal if the bot was restarted during the match
+        log.info("Connected. We keep the civilization we have (%s).", error.code)
     tick, sent = None, []
     while True:
         state = client.state(after=tick)

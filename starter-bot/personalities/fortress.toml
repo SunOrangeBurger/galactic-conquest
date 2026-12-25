@@ -1,4 +1,7 @@
 # Fortress: keep a strong home fleet and only then expand.
+[start]
+civilization = "balanced"
+
 [strategy]
 aggression = 0.45
 expansion = 0.7

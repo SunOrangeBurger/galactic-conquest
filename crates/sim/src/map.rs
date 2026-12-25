@@ -21,8 +21,6 @@ pub struct Map {
     pub core_radius: u32,
     /// Each civ's homeworld.
     pub homes: Vec<usize>,
-    /// Each civ's index into `Rules::civ_types`.
-    pub civ_types: Vec<usize>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -90,14 +88,6 @@ impl Map {
             }
         }
         map.homes.shuffle(rng);
-
-        // Every type appears once before any repeats.
-        while map.civ_types.len() < civs {
-            let mut round: Vec<usize> = (0..rules.civ_types.len()).collect();
-            round.shuffle(rng);
-            map.civ_types.extend(round);
-        }
-        map.civ_types.truncate(civs);
         Ok(map)
     }
 
@@ -149,7 +139,6 @@ impl Map {
             hazards: layout.hazards,
             core_radius: layout.core_radius,
             homes: vec![],
-            civ_types: vec![],
         }
     }
 

@@ -1,7 +1,16 @@
 # Your bot's personality. The bot won't run until your team has replaced every
-# "choose" with a number, for example: aggression = 0.4
+# "choose", for example: civilization = "explorer" and aggression = 0.4
 # For ideas, look at the examples in the personalities folder. An exact copy of
 # one of them doesn't count as your own.
+
+[start]
+# Your starting civilization. All five start with the same score:
+#   warlord         a big fleet, but the lowest income
+#   industrialist   nearly twice the income of most, but a small fleet
+#   populist        a large population, but the smallest fleet
+#   explorer        three scouts instead of one
+#   balanced        a bit of everything
+civilization = "choose"
 
 [strategy]
 # All four go from 0.0 to 1.0.

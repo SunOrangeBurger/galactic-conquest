@@ -122,11 +122,47 @@ pub struct Civ {
     pub last_orders: Vec<OrderStatus>,
 }
 
+impl Civ {
+    fn new(rules: &Rules, map: &Map, home: usize, civ_type: usize, name: String) -> Civ {
+        let start = &rules.civ_types[civ_type];
+        let system = map.planets[home].system;
+        let ship =
+            |kind, strength| Fleet { kind, strength, system, transit: None, destination: None };
+        let mut fleets = BTreeMap::from([(0, ship(FleetKind::War, start.fleet * MILLI))]);
+        for scout in 1..=start.scouts {
+            fleets.insert(scout, ship(FleetKind::Scout, 0));
+        }
+        Civ {
+            name,
+            civ_type,
+            home,
+            credits: rules.home.start_credits * MILLI,
+            invested: Investments::default(),
+            stability: rules.stability.start,
+            unstable_ticks: 0,
+            strikeback_ends: None,
+            broadcast_used: false,
+            fallen: None,
+            score: 0,
+            next_fleet: fleets.len() as u32,
+            fleets,
+            construction: vec![],
+            reached: BTreeSet::from([system]),
+            charted: BTreeSet::from([system]),
+            sightings: BTreeMap::new(),
+            fleet_sightings: BTreeMap::new(),
+            last_orders: vec![],
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct NewsItem {
     pub tick: u32,
     pub kind: NewsType,
     pub civ: usize,
+    /// Who captured the homeworld.
+    pub by: Option<usize>,
 }
 
 /// Something that happened during a tick, for logs, reports and the dashboard.
@@ -177,10 +213,13 @@ pub struct Standing {
 impl Game {
     pub fn new(rules: Rules, names: &[String], seed: &str) -> Result<Game, String> {
         let map = Map::generate(&rules, names.len(), seed)?;
-        Ok(Self::with_map(rules, map, names, seed))
+        let default = &rules.home.default_type;
+        let default = rules.civ_type(default).ok_or(format!("no civ type is called {default}"))?;
+        Ok(Self::with_map(rules, map, &vec![default; names.len()], names, seed))
     }
 
-    pub fn with_map(rules: Rules, map: Map, names: &[String], seed: &str) -> Game {
+    /// `types` are indexes into `Rules::civ_types`, one for each civ.
+    pub fn with_map(rules: Rules, map: Map, types: &[usize], names: &[String], seed: &str) -> Game {
         let planets = map
             .planets
             .iter()
@@ -191,38 +230,10 @@ impl Game {
                 fortress_damage: 0,
             })
             .collect();
-        let civs = names.iter().enumerate().map(|(i, name)| {
-            let civ_type = &rules.civ_types[map.civ_types[i]];
-            let home = map.homes[i];
-            let system = map.planets[home].system;
-            let ship =
-                |kind, strength| Fleet { kind, strength, system, transit: None, destination: None };
-            let mut fleets = BTreeMap::from([(0, ship(FleetKind::War, civ_type.fleet * MILLI))]);
-            for scout in 1..=civ_type.scouts {
-                fleets.insert(scout, ship(FleetKind::Scout, 0));
-            }
-            Civ {
-                name: name.clone(),
-                civ_type: map.civ_types[i],
-                home,
-                credits: rules.home.start_credits * MILLI,
-                invested: Investments::default(),
-                stability: rules.stability.start,
-                unstable_ticks: 0,
-                strikeback_ends: None,
-                broadcast_used: false,
-                fallen: None,
-                score: 0,
-                next_fleet: fleets.len() as u32,
-                fleets,
-                construction: vec![],
-                reached: BTreeSet::from([system]),
-                charted: BTreeSet::from([system]),
-                sightings: BTreeMap::new(),
-                fleet_sightings: BTreeMap::new(),
-                last_orders: vec![],
-            }
-        });
+        let civs = names
+            .iter()
+            .enumerate()
+            .map(|(i, name)| Civ::new(&rules, &map, map.homes[i], types[i], name.clone()));
         let mut game = Game {
             civs: civs.collect(),
             rules,
@@ -243,6 +254,17 @@ impl Game {
             game.civs[i].score = game.score(i);
         }
         game
+    }
+
+    /// Starts a civ over as another type. Only for before the first tick.
+    pub fn choose_type(&mut self, civ: usize, civ_type: usize) {
+        assert!(self.tick == 1, "the match has started");
+        let Civ { home, name, .. } = &self.civs[civ];
+        self.civs[civ] = Civ::new(&self.rules, &self.map, *home, civ_type, name.clone());
+        let home = self.civs[civ].home;
+        self.planets[home].population = self.population_limit(home);
+        self.look(civ);
+        self.civs[civ].score = self.score(civ);
     }
 
     pub fn owned(&self, civ: usize) -> impl Iterator<Item = usize> + '_ {

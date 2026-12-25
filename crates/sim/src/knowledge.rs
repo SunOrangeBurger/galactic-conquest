@@ -258,6 +258,7 @@ impl Game {
                     tick: n.tick,
                     kind: n.kind,
                     civ: self.civs[n.civ].name.clone(),
+                    by: n.by.map(|attacker| self.civs[attacker].name.clone()),
                     planet: located.then(|| planet_id(home)),
                     system: located.then(|| system_id(self.map.planets[home].system)),
                 }

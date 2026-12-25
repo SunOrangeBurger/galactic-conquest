@@ -100,6 +100,60 @@ fn event_tokens_must_be_safe() {
 }
 
 #[tokio::test]
+async fn teams_choose_their_type_before_the_match() {
+    let s = server("types", true, |r| r.clock.ticks = 4);
+    let choose = |team: usize, body: Value| {
+        let (s, token, body) = (&s, format!("practice-0{team}"), body.to_string());
+        async move { s.call("POST", "/civ_type", &token, &body).await }
+    };
+    let warlord = json!({"type": "warlord"});
+    assert_eq!(choose(1, json!({"type": "populist"})).await.0, StatusCode::OK);
+    assert_eq!(choose(1, warlord.clone()).await, (StatusCode::OK, warlord.clone()), "changed");
+    assert_eq!(choose(2, warlord.clone()).await.0, StatusCode::OK, "taken types are fine");
+    for (body, error) in
+        [(json!({"type": "wizard"}), "unknown_type"), (json!({"kind": 1}), "schema_violation")]
+    {
+        assert_eq!(choose(3, body).await, (StatusCode::BAD_REQUEST, json!({"error": error})));
+    }
+
+    s.admin("resume").await;
+    let (_, state) = s.get("/state").await;
+    assert_eq!(state["you"]["type"], "warlord");
+    assert_eq!(state["fleets"][0]["strength"], 2471);
+    let (_, map) = s.call("GET", "/spectate/map", "practice-spectator", "").await;
+    let types: Vec<_> = map["civs"].as_array().unwrap().iter().map(|c| &c["type"]).collect();
+    assert_eq!(types, ["warlord", "warlord", "balanced", "balanced", "balanced"]);
+    let late = choose(3, warlord).await;
+    assert_eq!(late, (StatusCode::CONFLICT, json!({"error": "match_started"})));
+
+    play(&s, 1, 4).await;
+    s.get("/state?after=4").await;
+    let game = replay(&s.log, |_, _| ()).unwrap();
+    let warlords = game.civs.iter().filter(|c| game.rules.civ_types[c.civ_type].name == "warlord");
+    assert_eq!(warlords.count(), 2, "the log has the choices");
+    std::fs::remove_file(&s.log).unwrap();
+}
+
+#[tokio::test]
+async fn a_bot_that_crashed_misses_its_ticks_and_comes_back() {
+    let s = server("absent", false, slow);
+    s.admin("resume").await;
+    let build = |state: &Value| {
+        json!([{"type": "build", "planet": state["you"]["homeworld"],
+                "unit": "warship", "quantity": 1}])
+    };
+    let (_, first) = s.get("/state").await;
+    assert_eq!(s.act(1, 1, build(&first)).await.0, StatusCode::OK);
+    // It is gone for ticks 2 and 3, and the match goes on without it.
+    s.call("GET", "/state?after=3", "practice-02", "").await;
+    s.call("GET", "/state?after=3", "practice-02", "").await;
+    let (_, back) = s.get("/state").await;
+    let tick = back["tick"].as_u64().unwrap();
+    assert!(tick >= 3 && back["you"]["status"] == "active", "{tick}");
+    assert_eq!(s.act(1, tick, build(&back)).await.0, StatusCode::OK);
+}
+
+#[tokio::test]
 async fn an_agent_plays_a_tick() {
     let s = server("tick", false, slow);
     assert_eq!(s.get("/state").await.0, StatusCode::NO_CONTENT, "not started");

@@ -38,6 +38,10 @@ class PretendServer(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path == "/api/v1/civ_type":
+            self.server.chosen.append(body)
+            refusal = self.server.refuse_choice
+            return self.reply(409, {"error": refusal}) if refusal else self.reply(200, body)
         self.server.received.append(body)
         if body["tick"] == 15:
             return self.reply(409, {"error": "late_submission"})
@@ -58,6 +62,7 @@ class Connection(unittest.TestCase):
     def start(self, script):
         server = ThreadingHTTPServer(("127.0.0.1", 0), PretendServer)
         server.script, server.received = script, []
+        server.chosen, server.refuse_choice = [], None
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -70,6 +75,19 @@ class Connection(unittest.TestCase):
             play(Client(address, "secret"), Settings())
         self.assertEqual([body["tick"] for body in server.received], [14, 15, 16])
         self.assertTrue(all(body["actions"] for body in server.received))
+
+    def test_chooses_its_civilization_before_the_first_state(self):
+        server, address = self.start([1, 2])
+        with self.assertLogs("bot"):
+            play(Client(address, "secret"), Settings(civilization="explorer"))
+        self.assertEqual(server.chosen, [{"type": "explorer"}])
+
+    def test_plays_on_after_a_restart_during_the_match(self):
+        server, address = self.start([14, 16])
+        server.refuse_choice = "match_started"
+        with self.assertLogs("bot"):
+            play(Client(address, "secret"), Settings())
+        self.assertEqual([body["tick"] for body in server.received], [14])
 
     def test_survives_a_rejected_token(self):
         _, address = self.start([])

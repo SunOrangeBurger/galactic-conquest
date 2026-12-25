@@ -50,16 +50,18 @@ class Game:
 
     Every game gets a new random map. Pass a `seed` to get the same map again.
     To experiment with the numbers, change a copy of the rules and pass `rules`.
+    `types` gives teams a starting type, as in {"me": "warlord"}. The others are balanced.
     """
 
-    def __init__(self, teams, galaxy="small", ticks=None, seed=None, rules=None):
+    def __init__(self, teams, galaxy="small", ticks=None, seed=None, rules=None, types=None):
         self.teams = list(teams)
         if len(set(self.teams)) != len(self.teams) or len(self.teams) < 2:
             raise ValueError("a match needs at least 2 teams, all with different names")
         self.rules = rules or galaxy_rules(galaxy, ticks)
         self.seed = seed or new_seed()
         self._civ = {name: i for i, name in enumerate(self.teams)}
-        self._engine = _engine.Engine(json.dumps(self.rules), self.teams, self.seed)
+        types = {self._civ[team]: name for team, name in (types or {}).items()}
+        self._engine = _engine.Engine(json.dumps(self.rules), self.teams, self.seed, types)
 
     @property
     def tick(self):

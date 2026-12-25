@@ -41,6 +41,8 @@ pub enum MessageError {
     WrongTick,
     LateSubmission,
     CivFallen,
+    UnknownType,
+    MatchStarted,
 }
 
 /// Why one order was refused.
@@ -77,6 +79,13 @@ pub fn parse_message(body: &[u8]) -> Result<(u32, Vec<Value>), MessageError> {
         (Some(tick), Some(actions)) => Ok((tick, actions.clone())),
         _ => Err(MessageError::SchemaViolation),
     }
+}
+
+/// Reads a team's choice of starting type.
+pub fn parse_choice(body: &[u8]) -> Result<String, MessageError> {
+    let value: Value = serde_json::from_slice(body).map_err(|_| MessageError::MalformedJson)?;
+    let name = value.get("type").and_then(Value::as_str);
+    name.map(String::from).ok_or(MessageError::SchemaViolation)
 }
 
 pub fn parse_order(value: &Value) -> ParsedOrder {

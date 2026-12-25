@@ -47,6 +47,16 @@ class OwnPersonality(unittest.TestCase):
     def test_your_own_is_accepted(self):
         self.assertTrue(run_with("[strategy]\naggression = 0.42", "--token", "secret")[0])
 
+    def test_a_different_civilization_alone_is_not_your_own_personality(self):
+        text = (FOLDER / "personalities" / "raider.toml").read_text(encoding="utf-8")
+        text = text.replace('"warlord"', '"populist"')
+        self.assertFalse(run_with(text, "--token", "secret")[0])
+
+    def test_the_civilization_must_exist(self):
+        played, printed = run_with('[start]\ncivilization = "wizard"', "--token", "secret")
+        self.assertFalse(played)
+        self.assertIn("populist", printed)
+
     def test_practice_allows_ready_made_ones_with_a_practice_token_only(self):
         for path in READY_MADE:
             with self.subTest(path.stem):

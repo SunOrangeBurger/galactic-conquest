@@ -8,7 +8,7 @@ use axum::http::{header, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use contract::{parse_message, MessageError};
+use contract::{parse_choice, parse_message, MessageError};
 use serde::Deserialize;
 use serde_json::json;
 use std::sync::{Arc, Mutex};
@@ -55,6 +55,7 @@ pub fn router(game: Arc<Match>) -> Router {
     let v1 = Router::new()
         .route("/rules", get(rules))
         .route("/match", get(match_info))
+        .route("/civ_type", post(civ_type))
         .route("/state", get(state))
         .route("/actions", post(actions))
         .route("/report", get(report))
@@ -163,15 +164,27 @@ async fn actions(Agent(civ): Agent, State(game): State<Arc<Match>>, body: Bytes)
         .and_then(|(tick, actions)| game.submit(civ, tick, actions).map(|orders| (tick, orders)));
     match result {
         Ok((tick, orders)) => Json(json!({ "tick": tick, "orders": orders })).into_response(),
-        Err(code) => {
-            let status = match code {
-                MessageError::MalformedJson | MessageError::SchemaViolation => {
-                    StatusCode::BAD_REQUEST
-                }
-                _ => StatusCode::CONFLICT,
-            };
-            error(status, code)
-        }
+        Err(code) => refuse(code),
+    }
+}
+
+fn refuse(code: MessageError) -> Response {
+    use MessageError::*;
+    let status = match code {
+        MalformedJson | SchemaViolation | UnknownType => StatusCode::BAD_REQUEST,
+        WrongTick | LateSubmission | CivFallen | MatchStarted => StatusCode::CONFLICT,
+    };
+    error(status, code)
+}
+
+async fn civ_type(Agent(civ): Agent, State(game): State<Arc<Match>>, body: Bytes) -> Response {
+    let chosen = parse_choice(&body).and_then(|name| {
+        game.choose_type(civ, &name)?;
+        Ok(name)
+    });
+    match chosen {
+        Ok(name) => Json(json!({ "type": name })).into_response(),
+        Err(code) => refuse(code),
     }
 }
 
@@ -200,7 +213,7 @@ async fn resume(_: Organizer, State(game): State<Arc<Match>>) -> Response {
 }
 
 async fn spectate_map(_: Spectator, State(game): State<Arc<Match>>) -> Response {
-    Json(&game.map).into_response()
+    Json(game.map()).into_response()
 }
 
 async fn spectate_tick(

@@ -190,6 +190,9 @@ pub struct News {
     #[serde(rename = "type")]
     pub kind: NewsType,
     pub civ: String,
+    /// Who captured the homeworld.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub by: Option<String>,
     /// Only a retaliation broadcast gives a location.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub planet: Option<String>,

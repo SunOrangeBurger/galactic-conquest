@@ -71,7 +71,7 @@ class Opening(unittest.TestCase):
 
 class Fighting(unittest.TestCase):
     def test_aggression_decides_which_fights_to_take(self):
-        state = next_to_rival(strength=632, garrison=300)      # we are 1.7 times stronger
+        state = next_to_rival(strength=632, garrison=125)      # we are 1.7 times stronger
         self.assertTrue(of_type(decide(state, aggression=0.9), "attack"))
         self.assertFalse(of_type(decide(state, aggression=0.1), "attack"))
 

@@ -18,5 +18,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
       - run: cargo build --release
+      - run: python3 -m unittest
+        working-directory: starter-bot
       # A short match between the test bots, over the real API.
       - run: python3 tools/run_match.py --bots 8 --ticks 300

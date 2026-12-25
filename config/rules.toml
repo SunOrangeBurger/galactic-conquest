@@ -47,8 +47,10 @@ others_total = 28         # [T] the other home planets add up to this
 other_min = 3             # [T]
 start_credits = 300       # [T]
 strikeback_ticks = 30     # [T] 2.5 minutes
+default_type = "balanced" # [P] for a team that doesn't choose
 
-# [P] the types, [T] their numbers. All start with the same CivScore [D].
+# [D] the types, [T] their numbers. All start with the same CivScore [D].
+# Each team chooses its own before the match, and any number can choose the same.
 [[civ_types]]
 name = "warlord"
 fleet = 2471

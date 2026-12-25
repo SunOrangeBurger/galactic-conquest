@@ -68,9 +68,6 @@ fn two_hundred_maps_pass_every_fairness_check() {
             assert!((1..=8).contains(&lane.ticks) && lane.a != lane.b);
             *ticks.entry(lane.ticks).or_insert(0) += 1;
         }
-        let mut dealt = vec![0; 5];
-        map.civ_types.iter().for_each(|&t| dealt[t] += 1);
-        assert!(dealt.iter().max().unwrap() - dealt.iter().min().unwrap() <= 1, "{dealt:?}");
     }
     assert_eq!(home_counts, (2..=8).collect(), "home systems come in every size");
     let all: usize = counts.values().sum();

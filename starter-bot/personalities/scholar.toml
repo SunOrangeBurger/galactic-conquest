@@ -1,4 +1,7 @@
 # Scholar: put credits into economy and tech first, and use the lead later.
+[start]
+civilization = "industrialist"
+
 [strategy]
 aggression = 0.55
 expansion = 0.8

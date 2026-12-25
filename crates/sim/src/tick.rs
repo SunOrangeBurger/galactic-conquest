@@ -46,7 +46,11 @@ impl Game {
     }
 
     fn announce(&mut self, kind: NewsType, civ: usize, events: &mut Vec<Event>) {
-        self.news.push(NewsItem { tick: self.tick, kind, civ });
+        let by = match (kind, self.planets[self.civs[civ].home].owner) {
+            (NewsType::HomeworldCaptured, Owner::Civ(attacker)) => Some(attacker),
+            _ => None,
+        };
+        self.news.push(NewsItem { tick: self.tick, kind, civ, by });
         events.push(Event::News { kind, civ });
     }
 

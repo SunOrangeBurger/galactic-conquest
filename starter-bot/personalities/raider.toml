@@ -1,4 +1,7 @@
 # Raider: build a big fleet early and take planets from rivals.
+[start]
+civilization = "warlord"
+
 [strategy]
 aggression = 0.95
 expansion = 0.6

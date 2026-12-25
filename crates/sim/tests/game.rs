@@ -37,7 +37,6 @@ fn game_with(types: [usize; 2], edit: impl Fn(&mut Rules)) -> Game {
         hazards: vec![],
         core_radius: 0,
         homes: vec![0, 7],
-        civ_types: types.to_vec(),
     };
     for (s, yields) in yields.iter().enumerate() {
         let first = map.planets.len();
@@ -49,7 +48,7 @@ fn game_with(types: [usize; 2], edit: impl Fn(&mut Rules)) -> Game {
             lanes: (0..5).filter(|&l| l == s || l + 1 == s).collect(),
         });
     }
-    Game::with_map(rules, map, &["ann".into(), "bob".into()], "secret")
+    Game::with_map(rules, map, &types, &["ann".into(), "bob".into()], "secret")
 }
 
 fn game() -> Game {
@@ -112,7 +111,8 @@ fn close(milli: i64, units: f64, tolerance: f64) {
 #[test]
 fn every_type_starts_with_the_same_score() {
     let names: Vec<String> = (0..10).map(|i| format!("team_{i}")).collect();
-    let game = Game::new(rules(), &names, "x").unwrap();
+    let mut game = Game::new(rules(), &names, "x").unwrap();
+    (0..10).for_each(|civ| game.choose_type(civ, civ % 5));
     let scores: Vec<i64> = game.civs.iter().map(|c| c.score).collect();
     let spread = scores.iter().max().unwrap() - scores.iter().min().unwrap();
     assert!(spread <= 50, "within 0.05 of each other: {scores:?}");
@@ -126,6 +126,24 @@ fn the_income_example_in_the_spec_adds_up() {
     game.planets[1].population = 364_000;
     assert_eq!(game.income(0), 31_200);
     assert_eq!(game.garrison(1), 18_200);
+}
+
+#[test]
+fn a_team_can_choose_its_type_before_the_first_tick() {
+    let mut game = game_with([BALANCED, BALANCED], |_| {});
+    game.choose_type(0, INDUSTRIALIST);
+    game.choose_type(0, WARLORD);
+    game.choose_type(1, INDUSTRIALIST);
+    let dealt = game_with([WARLORD, INDUSTRIALIST], |_| {});
+    assert_eq!(game.fingerprint(), dealt.fingerprint());
+    assert_eq!(view(&game, 0)["you"]["type"], "warlord");
+}
+
+#[test]
+fn a_team_that_does_not_choose_is_balanced() {
+    let names: Vec<String> = (0..7).map(|i| format!("team_{i}")).collect();
+    let game = Game::new(rules(), &names, "x").unwrap();
+    assert!(game.civs.iter().all(|c| c.civ_type == BALANCED));
 }
 
 // --- Economy
@@ -458,6 +476,22 @@ fn captured() -> Game {
     assert!(events.contains(&Event::News { kind: NewsType::HomeworldCaptured, civ: 0 }));
     assert_eq!(game.civs[0].strikeback_ends, Some(32));
     game
+}
+
+#[test]
+fn the_news_names_who_captured_a_homeworld() {
+    let mut game = captured();
+    for civ in 0..2 {
+        let expected = json!([
+            {"tick": 2, "type": "homeworld_captured", "civ": "ann", "by": "bob"}
+        ]);
+        assert_eq!(view(&game, civ)["news"], expected);
+    }
+    // The planet changing hands again doesn't rewrite the news.
+    game.planets[0].owner = Owner::Civ(0);
+    settle(&mut game);
+    let news = view(&game, 1)["news"].clone();
+    assert_eq!((&news[0]["by"], news[1].get("by")), (&json!("bob"), None));
 }
 
 #[test]

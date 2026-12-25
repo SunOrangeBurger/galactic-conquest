@@ -29,7 +29,6 @@ pub struct Match {
     pub(crate) teams: Vec<String>,
     pub(crate) options: Options,
     pub(crate) rules: Value,
-    pub(crate) map: Value,
     seed: String,
     live: Mutex<Live>,
     changed: watch::Sender<u64>,
@@ -116,16 +115,11 @@ impl Match {
             game,
         };
         live.prepare_views();
-        let mut map = to_json(serde_json::to_value(live.game.spectate_map()));
-        for (civ, info) in live.game.civs.iter().zip(map["civs"].as_array_mut().unwrap()) {
-            info["name"] = json!(access.names.get(&civ.name).unwrap_or(&civ.name));
-        }
         Arc::new(Match {
             access,
             teams: live.game.civs.iter().map(|c| c.name.clone()).collect(),
             options,
             rules: to_json(serde_json::to_value(&live.game.rules)),
-            map,
             seed,
             live: Mutex::new(live),
             changed: watch::Sender::new(0),
@@ -268,6 +262,34 @@ impl Match {
             Some(format!("{{\"deadline_ms\":{ms_left},{}", &live.views[civ][1..]))
         })
         .await
+    }
+
+    /// Everything on the dashboard's map that stays the same once the match starts.
+    pub(crate) fn map(&self) -> Value {
+        let live = self.live();
+        let mut map = json!(live.game.spectate_map());
+        for (civ, info) in live.game.civs.iter().zip(map["civs"].as_array_mut().unwrap()) {
+            info["name"] = json!(self.access.names.get(&civ.name).unwrap_or(&civ.name));
+        }
+        map
+    }
+
+    /// Gives a civ the starting type its team wants. The last choice counts.
+    pub(crate) fn choose_type(&self, civ: usize, name: &str) -> Result<(), MessageError> {
+        let mut live = self.live();
+        let civ_type = live.game.rules.civ_type(name).ok_or(MessageError::UnknownType)?;
+        if live.game.tick > 1 || live.state == MatchState::Running || live.opened.is_some() {
+            return Err(MessageError::MatchStarted);
+        }
+        live.game.choose_type(civ, civ_type);
+        if let Some(log) = &mut live.log {
+            log.choice(civ, name).expect("can't write the match log");
+        }
+        live.past = Past::default();
+        let Live { game, past, .. } = &mut *live;
+        past.add_frame(game, &[]);
+        live.prepare_views();
+        Ok(())
     }
 
     pub(crate) fn submit(

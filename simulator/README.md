@@ -190,7 +190,7 @@ print(game.standings())
 ## For organizers
 
 On GitHub, open **Actions**, then **Simulator**, then **Run workflow**. When it
-finishes, download `student-kit`. It has the `starter-bot` folder and this
+finishes, download `student-kit`. It has `GUIDE.md`, the `starter-bot` folder and this
 `simulator` folder, with an installer for each kind of computer. Do this again whenever a rule changes,
 because the rules are built in.
 

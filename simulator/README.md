@@ -9,7 +9,7 @@ Linux are not supported.
 
 ## 1. Install it
 
-Open a terminal in this folder.
+Open a terminal in this folder, `simulator`. Your bot is in `starter-bot`, next to it.
 
 Windows:
 
@@ -35,9 +35,10 @@ In a new terminal, run the `activate` line again first.
 galactic-sim play ../starter-bot --matches 20
 ```
 
-Choose your personality in `starter-bot/settings.toml` first. This then plays
-your bot against three original starter bots, and shows how often each one won. Matches differ a lot, so **don't trust fewer than 50**
-when two bots are close. Add `--seed anything` to get the same maps again after
+Choose your civilization and personality in `starter-bot/settings.toml` first.
+This then plays your bot against three original starter bots, and shows how often
+each one won. Matches differ a lot, so **don't trust fewer than 50** when two bots
+are close. Add `--seed anything` to get the same maps again after
 you change something.
 
 | To do this | Run |
@@ -52,8 +53,9 @@ If your bot crashes, has orders rejected, or is too slow for the event, the
 results say so.
 
 A bot in a single file needs one function, `decide(state, rules)`, that returns a
-list of orders. `examples/my_bot.py` is a short one to start from, and `API.md`
-explains every field and order.
+list of orders. It can also choose its civilization, with a line such as
+`CIV_TYPE = "explorer"`. Without one it is balanced. `examples/my_bot.py` is a
+short bot to start from, and `API.md` explains every field and order.
 
 ### Galaxies
 
@@ -102,7 +104,26 @@ match:
 galactic-sim connect my_bot.py --server http://ADDRESS:PORT --token YOUR_TOKEN
 ```
 
-## 5. Let the computer improve your bot
+## 5. Check that your bot is ready
+
+Do this before the event, and again after every big change:
+
+```sh
+galactic-sim check ../starter-bot
+galactic-sim check my_bot.py
+galactic-sim check --command "node bot.js {server} {token}"
+```
+
+The last form is for a bot in any other language. The check fills in the address
+and token where you write `{server}` and `{token}`.
+
+It starts your bot the way you will on the day, then makes things go wrong: it
+refuses a token, rejects orders, cuts the connection, starts a civil war and
+captures your homeworld. It takes one or two minutes, longer for a slow bot, and
+ends with `Ready to play!` or a list of what to fix. Add `--log check.txt` to keep
+everything your bot printed.
+
+## 6. Let the computer improve your bot
 
 **Tune the settings (start here).** This plays hundreds of matches to find
 better numbers for the starter bot, starting from the original's:
@@ -120,17 +141,31 @@ install is large, so do it on good Wi-Fi.
 ```sh
 pip install gymnasium numpy stable-baselines3
 python examples/train_rl.py
-galactic-sim play examples/rl_bot.py --galaxy duel --opponent rule --matches 50
+galactic-sim play examples/rl_bot.py --galaxy duel --opponent starter --matches 50
 ```
 
-In our test, training took about 5 minutes on 4 processor cores. Untrained bots won
-none of 60 matches against `rule`. The trained one won 71 of 100 against `rule`, and
-42 of 100 against `starter`. Running the script again continues from where it
-stopped.
+This bot is **only a start, and probably loses at the event if you
+leave it as it is. Keep training it.** Every run of `train_rl.py` carries on from the
+last one. This is what one more run did in our test, with about 5 minutes of
+training each time on 4 processor cores:
 
-To go further, copy `galactic_sim/rl.py` and change what the bot sees
-(`observe`), the plans it can choose (`orders_for`), or its reward. Train against
-several opponents, or it only learns to beat one.
+| Two-team matches won, out of 200 | against `rule` | against `starter` |
+| --- | --- | --- |
+| After `python examples/train_rl.py` | 167 | 96 |
+| Then `python examples/train_rl.py --opponents starter` | 200 | 161 |
+
+Even that second bot won none of 60 `small` matches against three starter bots,
+because it had only ever met one rival. So these are the next steps:
+
+1. **Train in bigger galaxies**, against several bots at once:
+   `python examples/train_rl.py --galaxy small --opponents rule starter starter@raider`
+2. **Train for longer**, with `--steps 1000000`. Leave it running overnight.
+3. **Show it more and give it better plans.** This is likely to help the most. Copy
+   `rl.py` (`python -c "import galactic_sim.rl as r; print(r.__file__)"` prints where it
+   is) and change what the bot sees (`observe`), the plans it can choose
+   (`orders_for`) or its reward. Use your copy in both `train_rl.py` and `rl_bot.py`,
+   and delete `model.zip` first if you changed what it sees or can choose.
+4. **Try another civilization.** Change `CIV_TYPE` in both files.
 
 ## Use it from Python
 
@@ -150,8 +185,8 @@ print(game.standings())
 ## For organizers
 
 On GitHub, open **Actions**, then **Simulator**, then **Run workflow**. When it
-finishes, download `simulator-for-students`: this guide, the examples, and an
-installer for each kind of computer. Do this again whenever a rule changes,
+finishes, download `student-kit`. It has the `starter-bot` folder and this
+`simulator` folder, with an installer for each kind of computer. Do this again whenever a rule changes,
 because the rules are built in.
 
 To build it for only your computer, you need Rust:

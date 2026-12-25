@@ -23,14 +23,13 @@ MODEL = FOLDER / "model.zip"
 CIV_TYPE = "balanced"       # change it in rl_bot.py too
 
 NEXT_STEPS = """
-This is only a start. Your bot will get much better if you keep going:
-  1. Train on. Run this again with --opponents starter, or --steps 1000000.
-  2. Train against several bots in turn, such as starter@raider, or it only
-     learns to beat one.
-  3. Show it more, or give it better plans. Copy galactic_sim/rl.py and change
-     observe() and orders_for(). This is where the biggest gains are.
-  4. Train in a bigger galaxy with --galaxy small and 3 opponents. The event has
-     many teams, not one rival."""
+This is only a start. Keep training, and your bot will get much better:
+  1. Run this again with --opponents starter. It continues from here.
+  2. Then train against several bots at once, like at the event:
+     --galaxy small --opponents rule starter starter@raider
+  3. Train for longer, with --steps 1000000.
+  4. Show the bot more, and give it better plans. The simulator's README says how.
+"""
 
 
 def wins(opponent, matches=50):

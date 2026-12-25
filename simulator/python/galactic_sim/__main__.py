@@ -6,6 +6,7 @@ import webbrowser
 from pathlib import Path
 
 from .bots import BotError, builtin_names, load_bot
+from .check import check_bot, command_for
 from .game import GALAXIES
 from .play import play_match, play_matches, print_summary, summarize, teams_for
 from .server import SPECTATOR_TOKEN, PracticeServer, connect, dashboard_folder, serve_recording
@@ -49,6 +50,13 @@ def parser():
     play.add_argument("--matches", type=int, default=1, help="how many matches (default: 1)")
     play.add_argument("--workers", type=int, help="how many matches to play at once")
     play.add_argument("--record", metavar="FILE", help="save one match for `galactic-sim watch`")
+
+    check = command("check", run_check, "Check that a bot is ready for the event. Takes 1 or 2 "
+                    "minutes.")
+    check.add_argument("bot", nargs="?", metavar="BOT", help="a .py file or a starter bot folder")
+    check.add_argument("--command", help="how to start a bot written in any language, with "
+                       "{server} and {token} where the address and token go")
+    check.add_argument("--log", metavar="FILE", help="save everything the bot prints")
 
     serve = command("serve", run_serve, "Run the event's server here, with opponents, for a bot "
                     "that connects over the network.")
@@ -104,6 +112,13 @@ def run_play(options):
     if options.record:
         print(f"Watch it: galactic-sim watch {options.record}")
     return 0
+
+
+def run_check(options):
+    if bool(options.bot) == bool(options.command):
+        raise ValueError("give either a bot or a --command")
+    return 0 if check_bot(command_for(options.bot, options.command),
+                          say=lambda text: print(text, flush=True), log_file=options.log) else 1
 
 
 def run_serve(options):

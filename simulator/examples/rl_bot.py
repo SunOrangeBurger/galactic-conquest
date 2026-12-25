@@ -10,6 +10,8 @@ from stable_baselines3 import PPO
 
 from galactic_sim.rl import PLANS, TICKS_PER_PLAN, observe, orders_for
 
+CIV_TYPE = "balanced"       # the one it was trained with
+
 torch.set_num_threads(1)
 model = PPO.load(Path(__file__).with_name("model.zip"), device="cpu")
 plan = None

@@ -5,7 +5,7 @@
     galactic-sim play rl_bot.py --galaxy duel --opponent starter --matches 50
 
 It saves model.zip, which rl_bot.py plays with. Every run continues from the last
-one, so the bot keeps improving. Delete model.zip to start again.
+one. Delete model.zip to start again.
 """
 import argparse
 from pathlib import Path
@@ -23,12 +23,14 @@ MODEL = FOLDER / "model.zip"
 CIV_TYPE = "balanced"       # change it in rl_bot.py too
 
 NEXT_STEPS = """
-This is only a start. Keep training, and your bot will get much better:
+This is only a start. Keep going, and your bot will get much better:
   1. Run this again with --opponents starter. It continues from here.
-  2. Then train against several bots at once, like at the event:
+  2. Show the bot more, and give it better plans. The simulator's README says how.
+     It needs this to do well against many teams, like at the event.
+  3. Then train against several bots at once:
      --galaxy small --opponents rule starter starter@raider
-  3. Train for longer, with --steps 1000000.
-  4. Show the bot more, and give it better plans. The simulator's README says how.
+  4. Train for longer, with --steps 1000000.
+Keep a copy of model.zip first, because training can also make a bot worse.
 """
 
 

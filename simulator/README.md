@@ -154,18 +154,23 @@ training each time on 4 processor cores:
 | After `python examples/train_rl.py` | 167 | 96 |
 | Then `python examples/train_rl.py --opponents starter` | 200 | 161 |
 
-Even that second bot won none of 60 `small` matches against three starter bots,
-because it had only ever met one rival. So these are the next steps:
+That is the easy part. The same bot won none of 60 `small` matches against three
+starter bots, and 15 more minutes of training in `small` galaxies only got it to 2. At
+the event you will meet many rivals, so more training alone is not enough. Do this next:
 
-1. **Train in bigger galaxies**, against several bots at once:
+1. **Show it more and give it better plans.** It sees only 27 numbers and has 10
+   simple plans. Copy `rl.py` (`python -c "import galactic_sim.rl as r; print(r.__file__)"`
+   prints where it is) and change what the bot sees (`observe`), the plans it can
+   choose (`orders_for`) or its reward. Use your copy in both `train_rl.py` and
+   `rl_bot.py`, and delete `model.zip` if you changed what it sees or can choose.
+2. **Then train in bigger galaxies**, against several bots at once:
    `python examples/train_rl.py --galaxy small --opponents rule starter starter@raider`
-2. **Train for longer**, with `--steps 1000000`. Leave it running overnight.
-3. **Show it more and give it better plans.** This is likely to help the most. Copy
-   `rl.py` (`python -c "import galactic_sim.rl as r; print(r.__file__)"` prints where it
-   is) and change what the bot sees (`observe`), the plans it can choose
-   (`orders_for`) or its reward. Use your copy in both `train_rl.py` and `rl_bot.py`,
-   and delete `model.zip` first if you changed what it sees or can choose.
+3. **Train for longer**, with `--steps 1000000`. Leave it running overnight.
 4. **Try another civilization.** Change `CIV_TYPE` in both files.
+
+Keep a copy of `model.zip` before each run, because training can also make a bot worse.
+Ours got worse at two-team matches while it trained in `small` ones. Always measure
+with `galactic-sim play`.
 
 ## Use it from Python
 

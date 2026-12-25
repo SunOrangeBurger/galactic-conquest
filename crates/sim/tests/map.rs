@@ -6,7 +6,7 @@ fn rules() -> Rules {
     Rules::from_toml(include_str!("../../../config/rules.toml")).unwrap()
 }
 
-/// 200 maps across the smallest, typical and largest matches.
+/// 200 maps across the smallest and typical matches, and one far above the plan.
 fn maps() -> Vec<(usize, Map)> {
     let rules = rules();
     std::thread::scope(|scope| {
@@ -17,7 +17,7 @@ fn maps() -> Vec<(usize, Map)> {
                     (0..200)
                         .filter(|i| i % 4 == w)
                         .map(|i| {
-                            let civs = [8, 12, 16, 20, 5][i / 4 % 5];
+                            let civs = [8, 12, 16, 20, 5, 30][i / 4 % 6];
                             (civs, Map::generate(rules, civs, &format!("seed {i}")).unwrap())
                         })
                         .collect::<Vec<_>>()

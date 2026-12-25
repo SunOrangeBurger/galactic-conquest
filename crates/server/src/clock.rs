@@ -49,6 +49,21 @@ struct Live {
     log: Option<Log>,
 }
 
+/// What every agent is about to receive, as JSON. With many teams this is most of
+/// the work of a tick, so it is shared between all processor cores.
+pub fn views(game: &Game) -> Vec<String> {
+    let civs: Vec<usize> = (0..game.civs.len()).collect();
+    let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
+    let view = |&c: &usize| serde_json::to_string(&game.view(c)).expect("a view is serializable");
+    std::thread::scope(|scope| {
+        let workers: Vec<_> = civs
+            .chunks(civs.len().div_ceil(cores))
+            .map(|part| scope.spawn(move || part.iter().map(view).collect::<Vec<_>>()))
+            .collect();
+        workers.into_iter().flat_map(|w| w.join().expect("a view failed")).collect()
+    })
+}
+
 /// What agents and dashboards can still ask about finished ticks.
 #[derive(Default)]
 struct Past {
@@ -378,10 +393,7 @@ impl Live {
     }
 
     fn prepare_views(&mut self) {
-        let civs = 0..self.game.civs.len();
-        self.views = civs
-            .map(|c| serde_json::to_string(&self.game.view(c)).expect("a view is serializable"))
-            .collect();
+        self.views = views(&self.game);
     }
 
     fn newest_frame(&self) -> &Value {

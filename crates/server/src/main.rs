@@ -1,6 +1,6 @@
 use clap::{Args, Parser, Subcommand};
 use serde_json::json;
-use server::{replay, router, team_log, Access, Log, Match, Options};
+use server::{replay, router, team_log, views, Access, Log, Match, Options};
 use sim::game::Game;
 use sim::rules::Rules;
 use std::io::{BufWriter, Write};
@@ -127,27 +127,24 @@ fn write_team_logs(log: &Path, folder: &Path) -> Result<(), String> {
 }
 
 fn speed(log: &Path) -> Result<(), String> {
-    let started = std::time::Instant::now();
-    let mut in_views = Duration::ZERO;
-    let mut slowest = Duration::ZERO;
+    let mut ticks: Vec<(Duration, Duration)> = vec![];
+    let mut last = std::time::Instant::now();
     let game = replay(log, |game, _| {
+        let rules = last.elapsed();
         let started = std::time::Instant::now();
-        game.alive().for_each(|civ| drop(json!(game.view(civ))));
-        in_views += started.elapsed();
-        slowest = slowest.max(started.elapsed());
+        views(game);
+        ticks.push((rules, started.elapsed()));
+        last = std::time::Instant::now();
     })?;
-    let ticks = game.tick - 1;
+    // The first one is the starting position, not a tick.
+    ticks.remove(0);
     let ms = |time: Duration| time.as_secs_f64() * 1000.0;
-    println!("{} civs, {} planets, {ticks} ticks", game.civs.len(), game.planets.len());
-    println!(
-        "rules and log check  {:.2} ms a tick",
-        ms(started.elapsed() - in_views) / ticks as f64
-    );
-    println!(
-        "all agents' views    {:.2} ms a tick, {:.1} at most",
-        ms(in_views) / ticks as f64,
-        ms(slowest)
-    );
+    let mean = |times: Duration| ms(times) / ticks.len() as f64;
+    println!("{} civs, {} planets, {} ticks", game.civs.len(), game.planets.len(), ticks.len());
+    println!("rules and log check  {:.2} ms a tick", mean(ticks.iter().map(|t| t.0).sum()));
+    println!("all agents' views    {:.2} ms a tick", mean(ticks.iter().map(|t| t.1).sum()));
+    let slowest = ticks.iter().map(|t| t.0 + t.1).max().unwrap_or_default();
+    println!("slowest tick         {:.2} ms", ms(slowest));
     Ok(())
 }
 

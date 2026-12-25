@@ -44,6 +44,7 @@ A refused message has the form `{"error": "wrong_tick"}`.
 | --- | --- |
 | 400 | `malformed_json`, `schema_violation`, `unknown_type` |
 | 401 | `unauthorized` |
+| 404 | `no_such_tick`, when you ask for the report on a tick that isn't finished |
 | 409 | `wrong_tick` (a future tick), `late_submission`, `civ_fallen`, `match_started` (too late to choose a type) |
 | 429 | `rate_limited`, above 10 requests a second |
 

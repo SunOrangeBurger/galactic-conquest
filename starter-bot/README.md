@@ -182,7 +182,8 @@ If the server refuses the whole message, the code is one of these:
 
 | Code | What went wrong |
 | --- | --- |
-| `late_submission`, `wrong_tick` | Your orders arrived too late, so your code may be too slow |
+| `late_submission` | Your orders arrived too late, so your code may be too slow |
+| `wrong_tick` | You sent orders for a tick that hasn't opened yet |
 | `malformed_json`, `schema_violation` | The message isn't in the right format |
 | `unauthorized` | Your token is wrong |
 | `rate_limited` | You sent more than 10 requests in a second |

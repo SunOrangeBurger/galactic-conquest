@@ -1,5 +1,6 @@
 """Connects a test bot to the server. Python's standard library is enough."""
 
+import gzip
 import http.client
 import json
 import socket
@@ -19,7 +20,7 @@ def play(decide):
         connection.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
 
     def call(method, path, body=None):
-        headers = {"Authorization": f"Bearer {token}"}
+        headers = {"Authorization": f"Bearer {token}", "Accept-Encoding": "gzip"}
         for attempt in range(5):
             try:
                 data = json.dumps(body) if body is not None else None
@@ -28,8 +29,10 @@ def play(decide):
                 connection.request(method, "/api/v1" + path, data, headers)
                 response = connection.getresponse()
                 text = response.read()
+                if response.getheader("Content-Encoding") == "gzip":
+                    text = gzip.decompress(text)
                 return response.status, json.loads(text) if text else None
-            except (OSError, http.client.HTTPException):
+            except (OSError, EOFError, zlib.error, http.client.HTTPException):
                 connection.close()
                 time.sleep(0.5)
         sys.exit(f"can't reach {host}")

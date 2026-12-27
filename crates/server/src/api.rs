@@ -13,6 +13,7 @@ use serde::Deserialize;
 use serde_json::json;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
+use tower_http::compression::{CompressionLayer, CompressionLevel};
 
 const MAX_BODY: usize = 256 * 1024;
 const REQUESTS_PER_SECOND: f64 = 10.0;
@@ -64,6 +65,9 @@ pub fn router(game: Arc<Match>) -> Router {
         .route("/spectate/map", get(spectate_map))
         .route("/spectate/tick", get(spectate_tick))
         .layer(DefaultBodyLimit::max(MAX_BODY))
+        // Only for clients that ask for it. Every bot downloads its state at the same
+        // moment, so the quickest level is worth more than the smallest answer.
+        .layer(CompressionLayer::new().quality(CompressionLevel::Fastest))
         .with_state(App { game, limits: Arc::new(limits) });
     Router::new().nest("/api/v1", v1)
 }

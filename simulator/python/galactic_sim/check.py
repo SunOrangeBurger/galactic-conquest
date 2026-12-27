@@ -5,6 +5,7 @@ Between it and the event's server sits a gate that writes down what the bot send
 and causes trouble on purpose, such as refused tokens and lost connections.
 """
 import contextlib
+import gzip
 import http.client
 import json
 import shlex
@@ -175,6 +176,9 @@ class Gate:
     def reply(self, request, status, content):
         request.send_response(status)
         request.send_header("Content-Type", "application/json")
+        if "gzip" in request.headers.get("Accept-Encoding", ""):    # as the server does
+            content = gzip.compress(content, 1)
+            request.send_header("Content-Encoding", "gzip")
         request.send_header("Content-Length", str(len(content)))
         request.end_headers()
         request.wfile.write(content)

@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 use server::{replay, router, team_log, Access, Log, Match, Options};
 use sim::game::Game;
 use sim::rules::Rules;
+use std::io::Read;
 use std::path::PathBuf;
 use std::time::Duration;
 use tower::ServiceExt;
@@ -363,4 +364,41 @@ async fn teams_are_held_to_ten_requests_a_second() {
     }
     assert!((8..=10).contains(&refused), "{refused} of 20 refused");
     assert_eq!(s.call("GET", "/match", "practice-02", "").await.0, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn answers_are_compressed_only_for_bots_that_ask() {
+    let s = server("gzip", true, |r| r.clock.ticks = 4);
+    s.admin("resume").await;
+    let get = |accept: Option<&'static str>| {
+        let mut request = Request::builder()
+            .uri("/api/v1/state")
+            .header("Authorization", "Bearer practice-01")
+            .body(Body::empty())
+            .unwrap();
+        if let Some(accept) = accept {
+            request.headers_mut().insert("Accept-Encoding", accept.parse().unwrap());
+        }
+        let api = s.api.clone();
+        async move {
+            let response = api.oneshot(request).await.unwrap();
+            let encoding = response.headers().get("Content-Encoding").cloned();
+            (encoding, response.into_body().collect().await.unwrap().to_bytes())
+        }
+    };
+    let state = |json: &[u8]| {
+        let mut state: Value = serde_json::from_slice(json).unwrap();
+        state.as_object_mut().unwrap().remove("deadline_ms").expect("a deadline");
+        state
+    };
+
+    let (encoding, plain) = get(None).await;
+    assert_eq!(encoding, None, "a bot that can't unpack it must still be able to play");
+    let (encoding, small) = get(Some("gzip")).await;
+    assert_eq!(encoding.unwrap(), "gzip");
+    assert!(small.len() < plain.len(), "{} of {} bytes", small.len(), plain.len());
+    let mut unpacked = vec![];
+    flate2::read::GzDecoder::new(&small[..]).read_to_end(&mut unpacked).unwrap();
+    assert_eq!(state(&unpacked), state(&plain));
+    std::fs::remove_file(s.log).unwrap();
 }

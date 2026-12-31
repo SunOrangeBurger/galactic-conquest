@@ -1,9 +1,12 @@
 """Talks to the game server. You shouldn't need to change this file."""
+import gzip
+import http.client
 import json
 import logging
 import time
 import urllib.error
 import urllib.request
+import zlib
 
 log = logging.getLogger("bot")
 
@@ -69,13 +72,25 @@ class Client:
         request = urllib.request.Request(
             self.server + path, method=method,
             data=None if body is None else json.dumps(body).encode(),
-            headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"})
+            headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json",
+                     "Accept-Encoding": "gzip"})
         try:
             with _opener.open(request, timeout=timeout) as response:
-                content = response.read()
+                content = _read(response)
         except urllib.error.HTTPError as error:
-            raise ServerError(error.code, _error_code(error.read())) from None
+            raise ServerError(error.code, _error_code(_read(error))) from None
         return json.loads(content) if content else None
+
+
+def _read(response):
+    """The answer's text. The server compresses answers, which makes them much smaller."""
+    try:
+        content = response.read()
+        if response.headers.get("Content-Encoding") == "gzip":
+            content = gzip.decompress(content)
+        return content
+    except (http.client.HTTPException, EOFError, zlib.error) as error:
+        raise OSError(f"the answer was cut off: {error!r}") from None
 
 
 def _error_code(content):

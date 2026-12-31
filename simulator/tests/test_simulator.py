@@ -1,5 +1,7 @@
 """Run after installing the simulator:  python -m unittest discover simulator/tests"""
 import contextlib
+import gzip
+import http.client
 import io
 import json
 import sys
@@ -75,6 +77,22 @@ class SameGame(unittest.TestCase):
         here = Game(["team_01", "team_02"], "duel", seed="same").state("team_01")
         del sent["deadline_ms"], here["deadline_ms"]
         self.assertEqual(sent, here)
+
+
+    def test_connecting_bots_download_compressed_states(self):
+        server = PracticeServer(1, ["idle"], "duel", ticks=3, seed="same", port=18434)
+        encodings, read = [], http.client.HTTPResponse.read
+
+        def watched(response, *args):
+            encodings.append(response.headers.get("Content-Encoding"))
+            return read(response, *args)
+        try:
+            with mock.patch("http.client.HTTPResponse.read", watched):
+                standings = connect(load_bot("rule"), server.address, server.outside_tokens[0])
+        finally:
+            server.stop()
+        self.assertEqual(len(standings), 2)
+        self.assertIn("gzip", encodings)
 
 
 class Maps(unittest.TestCase):
@@ -180,6 +198,23 @@ class ReadinessCheck(unittest.TestCase):
                 ready, said = self.check(**bot)
                 self.assertTrue(ready, said)
                 self.assertEqual((said.count("PASS"), said.count("SKIP")), (10, 0), said)
+
+    def test_answers_are_compressed_for_bots_that_ask_as_at_the_event(self):
+        server = PracticeServer(1, ["idle"], "duel", ticks=3, seed="same", port=18435)
+        gate = check.Gate(18435, server.outside_tokens[0])
+        try:
+            for headers, encoding in (({}, None), ({"Accept-Encoding": "gzip, br"}, "gzip")):
+                request = urllib.request.Request(
+                    f"http://127.0.0.1:{gate.port}/api/v1/rules",
+                    headers={"Authorization": "Bearer practice-01", **headers})
+                with urllib.request.urlopen(request, timeout=10) as answer:
+                    self.assertEqual(answer.headers["Content-Encoding"], encoding)
+                    content = answer.read()
+                rules = json.loads(gzip.decompress(content) if encoding else content)
+                self.assertIn("civ_types", rules)
+        finally:
+            gate.close()
+            server.stop()
 
     def test_crashes_are_found_and_shown(self):
         with tempfile.TemporaryDirectory() as folder:

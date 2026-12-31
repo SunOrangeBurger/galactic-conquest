@@ -1,11 +1,13 @@
 """The event's match server on this computer, and a client that joins one."""
 import contextlib
+import gzip
 import http.client
 import json
 import threading
 import time
 import traceback
 import urllib.parse
+import zlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -70,7 +72,8 @@ def connect(decide, server, token, say=lambda text: None):
 
 
 def _play(decide, connection, server, token, say):
-    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json",
+               "Accept-Encoding": "gzip"}
 
     def call(method, path, body=None, attempts=1):
         for attempt in range(attempts):
@@ -78,11 +81,13 @@ def _play(decide, connection, server, token, say):
                 connection.request(method, f"/api/v1{path}", body and json.dumps(body), headers)
                 response = connection.getresponse()
                 content = response.read()
+                if response.getheader("Content-Encoding") == "gzip":
+                    content = gzip.decompress(content)
                 if response.status not in (401, 429) and response.status < 500:
                     return response.status, json.loads(content) if content else None
                 problem = {401: "the server didn't accept your token. Check it for typos",
                            429: "too many requests"}.get(response.status, "the server is busy")
-            except (OSError, http.client.HTTPException):
+            except (OSError, EOFError, zlib.error, http.client.HTTPException):
                 connection.close()
                 problem = "lost the server"
             if attempt + 1 < attempts:

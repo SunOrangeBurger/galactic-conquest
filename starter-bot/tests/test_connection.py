@@ -1,12 +1,14 @@
 """Plays a few ticks against a badly behaved pretend server."""
 import copy
+import gzip
+import io
 import json
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
-from starter_bot.client import Client
+from starter_bot.client import Client, ServerError
 from starter_bot.main import play
 from starter_bot.settings import Settings
 from tests.test_strategy import EXAMPLE
@@ -23,6 +25,12 @@ class PretendServer(BaseHTTPRequestHandler):
         if self.path.startswith("/api/v1/match"):
             return self.reply(200, {"state": "running"})
         step = self.server.script.pop(0)
+        if step == "cut off":
+            self.send_response(200)
+            self.send_header("Content-Length", "1000")
+            self.end_headers()
+            self.wfile.write(b'{"tick"')
+            return self.connection.close()
         if step == "drop":
             return self.connection.close()
         if step == 204:
@@ -50,6 +58,10 @@ class PretendServer(BaseHTTPRequestHandler):
     def reply(self, status, data):
         content = json.dumps(data).encode()
         self.send_response(status)
+        if self.server.compress and self.headers["Accept-Encoding"] == "gzip":
+            content = gzip.compress(content)
+            self.send_header("Content-Encoding", "gzip")
+            self.server.compressed += 1
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         self.wfile.write(content)
@@ -58,11 +70,16 @@ class PretendServer(BaseHTTPRequestHandler):
         pass
 
 
+class Answer(io.BytesIO):
+    headers = {"Content-Encoding": "gzip"}
+
+
 class Connection(unittest.TestCase):
     def start(self, script):
         server = ThreadingHTTPServer(("127.0.0.1", 0), PretendServer)
         server.script, server.received = script, []
         server.chosen, server.refuse_choice = [], None
+        server.compress, server.compressed = False, 0
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
@@ -88,6 +105,38 @@ class Connection(unittest.TestCase):
         with self.assertLogs("bot"):
             play(Client(address, "secret"), Settings())
         self.assertEqual([body["tick"] for body in server.received], [14])
+
+    def test_unpacks_compressed_answers(self):
+        server, address = self.start([14, 16])
+        server.compress = True
+        with self.assertLogs("bot"):
+            play(Client(address, "secret"), Settings())
+        self.assertEqual([body["tick"] for body in server.received], [14])
+        self.assertGreaterEqual(server.compressed, 4)
+
+    @mock.patch("time.sleep")
+    def test_asks_again_when_an_answer_is_cut_off(self, _):
+        server, address = self.start(["cut off", 14, 16])
+        with self.assertLogs("bot"):
+            play(Client(address, "secret"), Settings())
+        self.assertEqual([body["tick"] for body in server.received], [14])
+
+    def test_understands_a_compressed_refusal(self):
+        server, address = self.start([])
+        server.compress, server.refuse_choice = True, "match_started"
+        with self.assertRaises(ServerError) as refused:
+            Client(address, "secret").choose_civilization("explorer")
+        self.assertEqual(refused.exception.code, "match_started")
+        self.assertEqual(server.compressed, 1)
+
+    @mock.patch("time.sleep")
+    def test_asks_again_when_a_compressed_answer_is_damaged(self, _):
+        client = Client("http://unused", "secret")
+        for damaged in (gzip.compress(b"{}")[:-6], b"\x1f\x8b\x08\x00" + b"\x00" * 6 + b"\xff" * 20):
+            answers = [Answer(damaged), Answer(gzip.compress(b'{"fine": 1}'))]
+            with self.subTest(damaged), self.assertLogs("bot"), \
+                    mock.patch("starter_bot.client._opener.open", side_effect=answers):
+                self.assertEqual(client.rules(), {"fine": 1})
 
     def test_survives_a_rejected_token(self):
         _, address = self.start([])

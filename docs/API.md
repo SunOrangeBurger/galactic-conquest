@@ -3,6 +3,12 @@
 All paths start with `/api/v1`. Send your token as `Authorization: Bearer <token>`.
 Everything is JSON. The files in [`examples/`](examples) come from a real match.
 
+Ask for compressed answers with the header `Accept-Encoding: gzip`. Late in a big match
+that makes the state about 8 times smaller, so it arrives sooner on a busy network. The
+answer then has `Content-Encoding: gzip`, and you unpack it before reading the JSON.
+Many HTTP libraries do both for you, but Python's `urllib` and `http.client` don't.
+Without the header, you get plain JSON.
+
 ## For agents
 
 | Request | Answer | Example |
